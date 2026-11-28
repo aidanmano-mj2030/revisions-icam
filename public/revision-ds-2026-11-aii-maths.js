@@ -534,7 +534,7 @@
     const FILTRES = [['tout', 'Tout'], ['aii', 'Cours AII'], ['aiids', 'Anciens DS AII'], ['maths', 'Cours maths'], ['mathsds', 'Anciens DS maths']];
 
     RD.enregistrer({
-        id: 'ds-2026-11-aii-maths', annee: 'a2', date: new Date(2026, 10, 28), libelle: 'samedi 28 novembre 2026',
+        id: 'ds-2026-11-aii-maths', annee: 'a2', date: new Date(2026, 10, 28), archive: true, libelle: 'samedi 28 novembre 2026',
         titre: "DS d'AII puis de maths", titrePage: 'Révision DS : AII puis maths',
         resume: "Examen blanc, cours d'AII et de maths, exercices des anciens DS corrigés, formules.",
         intro: "Automatismes d'abord, maths ensuite. Les QCM se corrigent au clic (Entraînement) ou à la fin (Mode DS), les exercices montrent leur correction étape par étape. Le programme de maths sera confirmé.",
