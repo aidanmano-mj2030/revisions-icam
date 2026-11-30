@@ -835,7 +835,8 @@
             { num: "Matrice", titre: "Les Matrices", desc: "Tableaux, somme et produit.", lecon: "maths-matrices", exo: "maths-matrices" },
             { num: "Géométrie", titre: "Calcul vectoriel - Droites - Plans", desc: "Reprise des cours, étude de 2 vecteurs, 3 vecteurs.", lecon: "maths-vecto", exo: "maths-vecto-coord" },
             { num: "Géométrie", titre: "Barycentres, produit scalaire et vectoriel", desc: "Barycentres, produit scalaire, Al-Kashi, plans, produit vectoriel et produit mixte.", lecon: "maths-geo", exo: "maths-geo-bary" },
-            { num: "Chapitre 5", titre: "Fonctions vectorielles et courbes paramétrées", desc: "Limite et dérivée d'une fonction à valeurs dans R², arcs paramétrés, points stationnaires, tangentes, asymptotes, symétries et plan d'étude.", lecon: "m2-fvect", exo: "m2-fvect" }
+            { num: "Chapitre 5", titre: "Fonctions vectorielles et courbes paramétrées", desc: "Limite et dérivée d'une fonction à valeurs dans R², arcs paramétrés, points stationnaires, tangentes, asymptotes, symétries et plan d'étude.", lecon: "m2-fvect", exo: "m2-fvect" },
+            { num: "Chapitre 6", titre: "Fonctions de deux variables", desc: "Dérivées partielles, fonctions composées, Taylor et extremums, intégrales doubles (Fubini, aires, volumes), coordonnées polaires, centre d'inertie.", lecon: "m2-deuxvar", exo: "m2-deuxvar" },
         ],
         "EST": [
             { num: "CATIA V5", titre: "L'assemblage paramétré", desc: "Paramètres et formules, Product et Part, squelette, boussole, contraintes d'assemblage, manipulation sous contraintes.", lecon: "est2-assemblage", exo: "est2-assemblage" },
@@ -3491,7 +3492,7 @@
             "aii-grafcet", "aii-combinatoire", "aii-codes", "aii-portes", "aii-bascules", "aii-pneu", "aii-capteurs",
             "oi1-courants", "oi1-projet", "oi1-valeur", "oi1-usinage", "oi1-surfaces", "oi1-mipmap", "oi1-contrat", "oi1-coupe", "oi1-production",
             "eco1-typologie", "eco1-fonctions", "eco1-environnement", "eco1-partenaires", "eco1-processus", "eco1-politique", "eco1-couts", "eco1-amortissements", "eco1-entreprise", "eco1-bilan", "eco1-resultat", "eco1-sig",
-            "maths-dl", "maths-matrices", "maths-vecto", "maths-geo", "m2-fvect",
+            "maths-dl", "maths-matrices", "maths-vecto", "maths-geo", "m2-fvect", "m2-deuxvar",
             "phys-sli", "phys-semi", "phys-redress", "phys-hacheur", "phys-onduleur", "phys-can",
             "cm2-engrenages", "cm2-point", "cm2-inertie", "cm2-dynamique",
             "ce2-dimensions", "ce2-triphase", "ce2-polaires", "ce2-magneto", "ce2-choix", "ce2-asynchrone", "ce2-synchrone", "ce2-variateurs",
@@ -17212,6 +17213,262 @@
         }
         EXB('m2-fvect', 'm2-fvect', 'Maths • 2ème Année', 'Courbes paramétrées', 'Fonctions vectorielles et courbes paramétrées', { id: 'fve', types: { der: fvDerivee, pente: fvPente, asym: fvAsymptote, sym: fvSym, q: fvQ }, libelles: { tout: 'Tout', der: 'Vitesse et nature du point', pente: 'Tangente en un point stationnaire', asym: 'Asymptote oblique', sym: 'Symétries', q: 'Cours' } }, 'spline');
         Object.assign(RENVOIS, { 'm2-fvect': { der: [2, 4], pente: [4], asym: [5], sym: [6], q: [2, 3, 4, 5, 6] } });
+
+
+        // ==========================================
+        // Maths 2ème année • Chapitre 6 : fonctions de deux variables (dérivées partielles, extremums, intégrales doubles)
+        // ==========================================
+        // courbes de niveau de x² + y² (cercles) et de xy (hyperboles)
+        function dvNiveaux() {
+            const W = 380, Hh = 190, cx1 = 95, cx2 = 285, cy = 95, u = 22;
+            let o = '';
+            [[cx1, 'z = x² + y²'], [cx2, 'z = xy']].forEach(([c, t]) => {
+                o += `<path d="M${c - 80} ${cy}H${c + 80}M${c} ${cy - 80}V${cy + 80}" stroke="${SVG_DISCRET}" stroke-width="1"/>`;
+                o += `<text x="${c}" y="${Hh - 2}" fill="${SVG_TEXTE}" font-size="11" text-anchor="middle">${t}</text>`;
+            });
+            [1, 2, 3].forEach((k) => {
+                const r = Math.sqrt(k) * u * 1.25;
+                o += `<circle cx="${cx1}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${SVG_ACCENT}" stroke-width="1.6"/>`;
+                const ang = [-25, -55, -85][k - 1] * Math.PI / 180;   // une étiquette par cercle, à des angles différents
+                o += `<text x="${(cx1 + (r + 3) * Math.cos(ang)).toFixed(1)}" y="${(cy + (r + 3) * Math.sin(ang)).toFixed(1)}" fill="${SVG_DISCRET}" font-size="9">C=${k}</text>`;
+            });
+            [1, -1].forEach((sgn) => [0.5, 1.5].forEach((C) => {
+                [1, -1].forEach((br) => {
+                    let d = '';
+                    for (let i = 0; i <= 40; i++) {
+                        const x = br * (0.18 + i * 0.09), y = sgn * C / x;
+                        if (Math.abs(y) > 3.4) continue;
+                        d += (d ? 'L' : 'M') + (cx2 + x * u).toFixed(1) + ' ' + (cy - y * u).toFixed(1);
+                    }
+                    o += `<path d="${d}" fill="none" stroke="${sgn > 0 ? SVG_ACCENT : '#a78bfa'}" stroke-width="1.6"/>`;
+                });
+            }));
+            o += `<text x="${cx2 + 62}" y="${cy - 52}" fill="${SVG_DISCRET}" font-size="9">C &gt; 0</text><text x="${cx2 + 62}" y="${cy + 60}" fill="${SVG_DISCRET}" font-size="9">C &lt; 0</text>`;
+            return `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" role="img" aria-label="Courbes de niveau de x² + y² et de xy" style="max-width:100%">${o}</svg>`;
+        }
+        // domaine régulier selon l'axe des y : entre y = ψ1(x) et y = ψ2(x), pour x de a à b
+        function dvDomaine() {
+            const W = 320, Hh = 200, X = (x) => 30 + x * 52, Y = (y) => 175 - y * 40;
+            const p1 = (x) => 0.3 + 0.12 * (x - 2.5) * (x - 2.5) * 0.4, p2 = (x) => 2.4 + 0.9 * Math.sin(x * 0.9) - 0.15 * x;
+            let haut = '', bas = '';
+            for (let i = 0; i <= 40; i++) { const x = 0.6 + i * 4.2 / 40; haut += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(p2(x)).toFixed(1); }
+            for (let i = 40; i >= 0; i--) { const x = 0.6 + i * 4.2 / 40; bas += 'L' + X(x).toFixed(1) + ' ' + Y(p1(x)).toFixed(1); }
+            const xs = 3.0;
+            let o = `<path d="M${X(0) - 10} ${Y(0)}H${W - 10}M${X(0)} ${Hh - 10}V10" stroke="${SVG_DISCRET}" stroke-width="1"/>`;
+            o += `<path d="${haut}${bas}Z" fill="${SVG_ACCENT}" fill-opacity="0.15" stroke="${SVG_ACCENT}" stroke-width="1.8"/>`;
+            o += `<rect x="${X(xs) - 4}" y="${Y(p2(xs))}" width="8" height="${(Y(p1(xs)) - Y(p2(xs))).toFixed(1)}" fill="#fbbf24" fill-opacity="0.5"/>`;
+            o += `<path d="M${X(0.6)} ${Y(0)}V${Y(p2(0.6))}M${X(4.8)} ${Y(0)}V${Y(p2(4.8))}" stroke="${SVG_DISCRET}" stroke-dasharray="4 3"/>`;
+            o += `<text x="${X(0.6)}" y="${Y(0) + 13}" fill="${SVG_TEXTE}" font-size="11" text-anchor="middle">a</text><text x="${X(4.8)}" y="${Y(0) + 13}" fill="${SVG_TEXTE}" font-size="11" text-anchor="middle">b</text>`;
+            o += `<text x="${X(xs)}" y="${Y(0) + 13}" fill="#fbbf24" font-size="11" text-anchor="middle">x</text>`;
+            o += `<text x="${X(1.6)}" y="${Y(p2(1.6)) - 8}" fill="${SVG_TEXTE}" font-size="11" text-anchor="middle">y = ψ₂(x)</text>`;
+            o += `<text x="${X(4.1)}" y="${Y(p1(4.1)) + 15}" fill="${SVG_TEXTE}" font-size="11" text-anchor="middle">y = ψ₁(x)</text>`;
+            o += `<text x="${X(2.2)}" y="${Y(1.3)}" fill="${SVG_TEXTE}" font-size="12" text-anchor="middle">D</text>`;
+            return `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" role="img" aria-label="Domaine régulier selon l'axe des y" style="max-width:100%">${o}</svg>`;
+        }
+        Object.assign(LECONS, {
+            "m2-deuxvar": {
+                badge: "Maths • 2ème Année", titre: "Chapitre 6 : fonctions de deux variables",
+                sections: () => [
+                    { titre: "1. Fonctions de deux variables", icone: "grid-3x3", contenu: [
+                        H.p(R`Le <strong>produit cartésien</strong> $E \times F$ est l'ensemble des couples $(e, f)$ avec $e \in E$ et $f \in F$ ; on note $\mathbb{R}^2 = \mathbb{R} \times \mathbb{R}$.`),
+                        H.p(R`Une <strong>fonction de deux variables</strong> définie sur une partie $D$ de $\mathbb{R}^2$ associe à chaque couple $(x, y)$ de $D$ un réel unique $z = f(x, y)$. Exemple : l'aire d'un rectangle $f(x, y) = xy$.`),
+                        H.tableau(["Fonction", "Ensemble de définition"], [
+                            [R`$f(x, y) = \ln(x + y - 1)$`, R`$x + y - 1 > 0$ : un demi-plan ouvert, au-dessus de la droite $y = 1 - x$`],
+                            [R`$f(x, y) = \arccos x + \arccos y$`, R`$|x| \leq 1$ et $|y| \leq 1$ : le carré fermé de centre $O$`],
+                            [R`$f(x, y) = \sqrt{x^2 + y^2}$`, R`tout $\mathbb{R}^2$`]
+                        ], { nowrap: false, gauche: true }),
+                        H.p(R`<strong>Applications partielles</strong> en $(x_0, y_0)$ : on fixe une variable. $g(x) = f(x, y_0)$ (suivant $x$) et $h(y) = f(x_0, y)$ (suivant $y$) sont des fonctions d'une seule variable.`)
+                    ].join('') },
+                    { titre: "2. Représentation graphique", icone: "mountain", contenu: [
+                        H.p(R`La <strong>surface représentative</strong> de $f$ est l'ensemble des points $(x, y, z)$ de l'espace avec $z = f(x, y)$. Exemple : $z = 1 - x - y$ est le plan $x + y + z = 1$.`),
+                        H.liste([
+                            R`<strong>Courbes de niveau</strong> : on coupe par des plans horizontaux $z = C$ ; on obtient les courbes $f(x, y) = C$ (comme sur une carte de randonnée).`,
+                            R`<strong>Sections verticales</strong> : on fixe $x = x_0$ ou $y = y_0$ ; on obtient les courbes $z = f(x_0, y)$ ou $z = f(x, y_0)$.`
+                        ]),
+                        H.figure(dvNiveaux(), "À gauche, les courbes de niveau de x² + y² sont des cercles de rayon √C ; à droite, celles de xy sont des hyperboles équilatères xy = C."),
+                        H.note(R`Pour $z = x^2 + y^2$ : les sections horizontales sont des cercles, les sections verticales des paraboles ($z = y^2 + x_0^2$). La surface est une « coupe » de révolution (un paraboloïde).`)
+                    ].join('') },
+                    { titre: "3. Continuité", icone: "infinity", contenu: [
+                        H.p(R`Une suite de points $M_n(x_n, y_n)$ tend vers $M(x, y)$ si $x_n \to x$ <strong>et</strong> $y_n \to y$. La fonction $f$ est <strong>continue</strong> en $M_0$ si elle est définie autour de $M_0$ et si $f(M) \to f(M_0)$ quand $M \to M_0$.`),
+                        H.p(R`Si $f$ est continue, ses applications partielles le sont. <strong>La réciproque est fausse</strong> : une fonction continue par rapport à chaque variable n'est pas forcément continue.`),
+                        H.note(R`Contre-exemple : $f(x, y) = \dfrac{2xy}{x^2 + y^2}$ et $f(0, 0) = 0$. On a $f(x, 0) = 0$ et $f(0, y) = 0$ (continues), mais sur la diagonale $f\left(\frac1n, \frac1n\right) = 1$ ne tend pas vers $f(0, 0) = 0$.`)
+                    ].join('') },
+                    { titre: "4. Dérivées partielles", icone: "sigma", contenu: [
+                        H.p(R`La <strong>dérivée partielle par rapport à $x$</strong> en $(x_0, y_0)$ est la dérivée de $g(x) = f(x, y_0)$ en $x_0$ : on dérive en $x$ <strong>en traitant $y$ comme une constante</strong>. De même pour $y$.`),
+                        H.formule(R`f'_x(x_0, y_0) = \dfrac{\partial f}{\partial x}(x_0, y_0) \qquad f'_y(x_0, y_0) = \dfrac{\partial f}{\partial y}(x_0, y_0)`),
+                        H.p(R`Exemple : $f(x, y) = x^2 + 3y^2 - 2xy$ donne $f'_x = 2x - 2y$ et $f'_y = 6y - 2x$. Pour $f = \sqrt{x^2 + y^2}$ : $f'_x = \dfrac{x}{\sqrt{x^2 + y^2}}$, $f'_y = \dfrac{y}{\sqrt{x^2 + y^2}}$.`),
+                        H.note(R`À la différence d'une fonction d'une variable, avoir des dérivées partielles en un point <strong>n'entraîne pas</strong> la continuité en ce point (même contre-exemple $\frac{2xy}{x^2 + y^2}$).`),
+                        H.p(R`<strong>Dérivées secondes</strong> : $f''_{x^2} = \dfrac{\partial^2 f}{\partial x^2}$, $f''_{xy} = \dfrac{\partial^2 f}{\partial x \partial y}$, $f''_{yx}$, $f''_{y^2}$. <strong>Théorème (Schwarz)</strong> : si $f''_{xy}$ et $f''_{yx}$ sont continues autour de $M_0$, elles sont égales en $M_0$. Il n'y a donc que trois dérivées secondes distinctes.`),
+                        H.formule(R`p = f'_x \quad q = f'_y \qquad r = f''_{x^2} \quad s = f''_{xy} \quad t = f''_{y^2} \qquad \text{(notations de Monge)}`)
+                    ].join('') },
+                    { titre: "5. Dérivée d'une fonction composée", icone: "git-merge", contenu: [
+                        H.p(R`Si $x$ et $y$ dépendent d'une variable $t$, on pose $F(t) = f(x(t), y(t))$. Quand $f$ a des dérivées partielles continues et que $x$, $y$ sont dérivables :`),
+                        H.formule(R`F'(t) = f'_x\big(x(t), y(t)\big)\,x'(t) + f'_y\big(x(t), y(t)\big)\,y'(t)`),
+                        H.p(R`Si $x$ et $y$ dépendent de deux variables $u$ et $v$, $F(u, v) = f(x(u, v), y(u, v))$ vérifie $F'_u = f'_x\,x'_u + f'_y\,y'_u$ et $F'_v = f'_x\,x'_v + f'_y\,y'_v$, soit en matrice :`),
+                        H.formule(R`\begin{pmatrix} F'_u \\ F'_v \end{pmatrix} = \begin{pmatrix} x'_u & y'_u \\ x'_v & y'_v \end{pmatrix} \begin{pmatrix} f'_x \\ f'_y \end{pmatrix} \qquad \text{(matrice jacobienne du changement de variables)}`),
+                        H.p(R`Exemple, en polaires $x = r\cos\theta$, $y = r\sin\theta$ : $F'_r = f'_x\cos\theta + f'_y\sin\theta$ et $F'_\theta = -r\sin\theta\,f'_x + r\cos\theta\,f'_y$.`)
+                    ].join('') },
+                    { titre: "6. Accroissements finis et Taylor", icone: "move-up-right", contenu: [
+                        H.p(R`Avec $M_0(x_0, y_0)$ et $M(x_0 + h, y_0 + k)$ proche, on étudie $f$ le long du segment $[M_0M]$ grâce à $F(t) = f(x_0 + th, y_0 + tk)$, qui donne $f(M) - f(M_0) = F(1) - F(0)$.`),
+                        H.formule(R`f(x_0 + h, y_0 + k) - f(x_0, y_0) = h\,f'_x(m) + k\,f'_y(m) \qquad m = (x_0 + \theta h, y_0 + \theta k),\ 0 < \theta < 1`),
+                        H.p(R`<strong>Conséquence</strong> : $f$ est constante autour d'un point si et seulement si ses deux dérivées partielles y sont nulles.`),
+                        H.p(R`<strong>Formule de Taylor à l'ordre 2</strong> (dérivées partielles continues jusqu'à l'ordre 2) :`),
+                        H.formule(R`f(M) = f(M_0) + h\,f'_x(M_0) + k\,f'_y(M_0) + \tfrac12\Big[h^2 f''_{x^2} + 2hk\,f''_{xy} + k^2 f''_{y^2}\Big](m)`)
+                    ].join('') },
+                    { titre: "7. Extremums", icone: "chevrons-up-down", contenu: [
+                        H.p(R`$f$ a un <strong>maximum</strong> en $M_0$ si $f(M) \leq f(M_0)$ autour de $M_0$, un <strong>minimum</strong> si $f(M) \geq f(M_0)$.`),
+                        H.p(R`<strong>Condition nécessaire</strong> : si $M_0$ est un extremum (et que les dérivées existent), alors $f'_x(M_0) = f'_y(M_0) = 0$ : on dit que $M_0$ est un <strong>point critique</strong>. La réciproque est fausse : $f = x^2 - y^2$ a ses dérivées nulles en $O$, mais $f(1, 0) > 0$ et $f(0, 1) < 0$ (point selle, ou col).`),
+                        H.p(R`<strong>Méthode</strong> en un point critique, avec $r$, $s$, $t$ calculés en $M_0$ : par Taylor, $f(M) - f(M_0)$ a le signe de $h^2 r + 2hk\,s + k^2 t$.`),
+                        H.tableau(["Signe de s² − rt", "Conclusion en M₀"], [
+                            [R`$s^2 - rt < 0$ et $r > 0$`, "<strong>minimum</strong>"],
+                            [R`$s^2 - rt < 0$ et $r < 0$`, "<strong>maximum</strong>"],
+                            [R`$s^2 - rt > 0$`, "pas d'extremum (point selle)"],
+                            [R`$s^2 - rt = 0$`, "on ne peut pas conclure : Taylor à un ordre plus élevé"]
+                        ], { nowrap: false, gauche: true }),
+                        H.note(R`Exemple : $f = x^3 + y^3 - 3xy$. $f'_x = 3(x^2 - y)$, $f'_y = 3(y^2 - x)$ : points critiques $(0, 0)$ et $(1, 1)$. $r = 6x$, $s = -3$, $t = 6y$. En $(0, 0)$ : $s^2 - rt = 9 > 0$, pas d'extremum. En $(1, 1)$ : $s^2 - rt = 9 - 36 < 0$ et $r = 6 > 0$ : <strong>minimum</strong>, $f(1, 1) = -1$.`)
+                    ].join('') },
+                    { titre: "8. Intégrale double sur un rectangle", icone: "square", contenu: [
+                        H.p(R`On découpe $R = [a, b] \times [c, d]$ en petits rectangles $\Delta x_j \times \Delta y_k$ et on fait la somme des $f(x_j, y_k)\,\Delta x_j\,\Delta y_k$. Quand le découpage devient infiniment fin, la somme tend vers l'<strong>intégrale double</strong> $\iint_R f(x, y)\,dx\,dy$ (pour $f$ continue).`),
+                        H.liste([
+                            R`$\iint_R 1\,dx\,dy = (b - a)(d - c)$ : l'<strong>aire</strong> du rectangle.`,
+                            R`Si $f \geq 0$, l'intégrale est le <strong>volume</strong> sous la surface $z = f(x, y)$, au-dessus du rectangle.`,
+                            R`Linéarité, croissance, et $\left|\iint f\right| \leq \iint |f|$, comme pour les intégrales simples.`
+                        ]),
+                        H.p(R`<strong>Théorème de Fubini</strong> : on calcule deux intégrales simples l'une après l'autre, dans l'ordre qu'on veut.`),
+                        H.formule(R`\iint_R f(x, y)\,dx\,dy = \int_a^b \left( \int_c^d f(x, y)\,dy \right) dx = \int_c^d \left( \int_a^b f(x, y)\,dx \right) dy`),
+                        H.note(R`Exemple : $\iint_{[0,2]\times[0,1]} xy\,dx\,dy = \int_0^2 x\,dx \times \int_0^1 y\,dy = 2 \times \tfrac12 = 1$. Quand $f(x, y) = g(x)\,h(y)$ sur un rectangle, l'intégrale double est le produit des deux intégrales.`)
+                    ].join('') },
+                    { titre: "9. Domaine quelconque, aires et volumes", icone: "shapes", contenu: [
+                        H.p(R`Un domaine est <strong>régulier selon l'axe des $y$</strong> s'il s'écrit $a \leq x \leq b$, $\psi_1(x) \leq y \leq \psi_2(x)$ ; <strong>selon l'axe des $x$</strong> s'il s'écrit $c \leq y \leq d$, $\varphi_1(y) \leq x \leq \varphi_2(y)$. Fubini devient :`),
+                        H.figure(dvDomaine(), "Pour chaque x entre a et b, y va de ψ₁(x) à ψ₂(x) : on intègre d'abord en y (bande jaune), puis en x."),
+                        H.formule(R`\iint_D f\,dx\,dy = \int_a^b \left( \int_{\psi_1(x)}^{\psi_2(x)} f(x, y)\,dy \right) dx = \int_c^d \left( \int_{\varphi_1(y)}^{\varphi_2(y)} f(x, y)\,dx \right) dy`),
+                        H.p(R`Un domaine non régulier se découpe en morceaux réguliers (additivité). Inégalité de la moyenne : si $\alpha \leq f \leq \beta$ sur $D$, alors $\alpha\,\mathcal{A}(D) \leq \iint_D f \leq \beta\,\mathcal{A}(D)$.`),
+                        H.tableau(["Calcul", "Intégrale", "Résultat"], [
+                            ["Aire de D", R`$\iint_D dx\,dy$`, R`parallélogramme : $(b - a)(d - c)$ ; ellipse de demi-axes $a$, $b$ : $\pi ab$`],
+                            ["Volume entre deux surfaces", R`$\iint_D \big(f_2 - f_1\big)\,dx\,dy$`, R`tétraèdre sous $\frac xa + \frac yb + \frac zc = 1$ : $\frac{abc}{6}$`],
+                            ["Volume d'une boule", R`$2\iint_{x^2 + y^2 \leq R^2} \sqrt{R^2 - x^2 - y^2}\,dx\,dy$`, R`$\frac43\pi R^3$`]
+                        ], { nowrap: false, gauche: true })
+                    ].join('') },
+                    { titre: "10. Changement de variables, coordonnées polaires", icone: "rotate-ccw", contenu: [
+                        H.p(R`Pour un changement de variables $x = x(u, v)$, $y = y(u, v)$, le <strong>jacobien</strong> est le déterminant :`),
+                        H.formule(R`\dfrac{D(x, y)}{D(u, v)} = \begin{vmatrix} x'_u & x'_v \\ y'_u & y'_v \end{vmatrix} \qquad \iint_D f(x, y)\,dx\,dy = \iint_\Delta f\big(x(u, v), y(u, v)\big) \left| \dfrac{D(x, y)}{D(u, v)} \right| du\,dv`),
+                        H.p(R`Exemple : $x = u + v$, $y = u - v$ donne un jacobien $\begin{vmatrix} 1 & 1 \\ 1 & -1 \end{vmatrix} = -2$, donc $dx\,dy = 2\,du\,dv$. Le jacobien mesure comment le changement de variables agrandit les petites aires.`),
+                        H.p(R`<strong>Coordonnées polaires</strong> $x = r\cos\theta$, $y = r\sin\theta$ : jacobien $= r$, donc <strong>$dx\,dy = r\,dr\,d\theta$</strong>. À utiliser dès que le domaine est un disque, une couronne ou un secteur.`),
+                        H.note(R`Exemple : $\iint_D (x^2 + y^2)\,dx\,dy$ sur le demi-disque $x^2 + y^2 \leq 1$, $y \geq 0$. En polaires : $0 \leq r \leq 1$, $0 \leq \theta \leq \pi$, et $x^2 + y^2 = r^2$, donc $I = \int_0^\pi d\theta \int_0^1 r^2 \cdot r\,dr = \pi \times \tfrac14 = \tfrac{\pi}{4}$. Ne pas oublier le $r$ !`)
+                    ].join('') },
+                    { titre: "11. Centre d'inertie d'une plaque", icone: "crosshair", contenu: [
+                        H.p(R`Pour une plaque occupant le domaine $D$, de densité $\rho(x, y)$ (pour une plaque homogène, $\rho = 1$), la masse et le centre d'inertie $G$ sont :`),
+                        H.formule(R`M = \iint_D \rho\,dx\,dy \qquad x_G = \dfrac1M \iint_D x\,\rho\,dx\,dy \qquad y_G = \dfrac1M \iint_D y\,\rho\,dx\,dy`),
+                        H.p(R`C'est la version continue du barycentre $\overrightarrow{AG} = \frac{1}{\sum m_j}\sum m_j\,\overrightarrow{AA_j}$.`),
+                        H.note(R`Exemple : plaque homogène en triangle de sommets $(0, 0)$, $(b, 0)$, $(0, h)$. $M = \frac{bh}{2}$ ; avec $0 \leq y \leq h$ et $0 \leq x \leq \frac bh(h - y)$, on trouve $x_G = \frac b3$ et $y_G = \frac h3$.`)
+                    ].join('') }
+                ]
+            }
+        });
+        const dvMono = (c, v, premier) => {   // terme c·v en TeX avec son signe
+            if (c === 0) return '';
+            const a = Math.abs(c), s = c < 0 ? '-' : (premier ? '' : '+');
+            return ` ${s} ${a === 1 && v ? '' : a}${v}`;
+        };
+        const dvPoly = (termes) => { let o = '', p = true; termes.forEach(([c, v]) => { const t = dvMono(c, v, p); if (t) { o += t; p = false; } }); return o.trim() || '0'; };
+        function dvPartielles() {
+            const a = gInt(-3, 4), b = gNonNul(-4, 4, 1)[0], c = gInt(-3, 4), d = gInt(-5, 5), e = gInt(-5, 5), x0 = gInt(-2, 3), y0 = gInt(-2, 3);
+            const fx = 2 * a * x0 + b * y0 + d, fy = b * x0 + 2 * c * y0 + e;
+            return {
+                enonce: `<p>Soit $f(x, y) = ${dvPoly([[a, 'x^2'], [b, 'xy'], [c, 'y^2'], [d, 'x'], [e, 'y']])}$. Calcule les dérivées partielles au point $(${x0}\\,;\\,${y0})$.</p>`,
+                champs: [gNum('fx', "$f'_x$ =", fx, { groupe: `Au point (${x0} ; ${y0})` }), gNum('fy', "$f'_y$ =", fy, { groupe: `Au point (${x0} ; ${y0})` })],
+                correction: `<p>On dérive en $x$ avec $y$ constant : $f'_x(x, y) = ${dvPoly([[2 * a, 'x'], [b, 'y'], [d, '']])}$. En $y$ avec $x$ constant : $f'_y(x, y) = ${dvPoly([[b, 'x'], [2 * c, 'y'], [e, '']])}$.</p><p>En $(${x0}\\,;\\,${y0})$ : $f'_x = ${fx}$ et $f'_y = ${fy}$.</p>`
+            };
+        }
+        function dvSecondes() {
+            const a = gInt(-2, 2), b = gNonNul(-3, 3, 1)[0], c = gInt(-3, 3), d = gInt(-2, 2), x0 = gInt(-2, 2), y0 = gInt(-2, 2);
+            const r = 6 * a * x0 + 2 * b * y0, s = 2 * b * x0 + 2 * c * y0, t = 2 * c * x0 + 6 * d * y0;
+            return {
+                enonce: `<p>Soit $f(x, y) = ${dvPoly([[a, 'x^3'], [b, 'x^2y'], [c, 'xy^2'], [d, 'y^3']])}$. Calcule les dérivées secondes $r = f''_{x^2}$, $s = f''_{xy}$ et $t = f''_{y^2}$ au point $(${x0}\\,;\\,${y0})$.</p>`,
+                champs: [gNum('r', '$r$ =', r, { groupe: 'Notations de Monge' }), gNum('s', '$s$ =', s, { groupe: 'Notations de Monge' }), gNum('t', '$t$ =', t, { groupe: 'Notations de Monge' })],
+                correction: `<p>$f'_x = ${dvPoly([[3 * a, 'x^2'], [2 * b, 'xy'], [c, 'y^2']])}$ et $f'_y = ${dvPoly([[b, 'x^2'], [2 * c, 'xy'], [3 * d, 'y^2']])}$.</p><p>$f''_{x^2} = ${dvPoly([[6 * a, 'x'], [2 * b, 'y']])}$, $f''_{xy} = ${dvPoly([[2 * b, 'x'], [2 * c, 'y']])}$ (même valeur que $f''_{yx}$, Schwarz), $f''_{y^2} = ${dvPoly([[2 * c, 'x'], [6 * d, 'y']])}$.</p><p>En $(${x0}\\,;\\,${y0})$ : $r = ${r}$, $s = ${s}$, $t = ${t}$.</p>`
+            };
+        }
+        function dvExtremum() {
+            let a, b, c, D;
+            do { a = gNonNul(-3, 3, 1)[0]; b = gInt(-4, 4); c = gNonNul(-3, 3, 1)[0]; D = b * b - 4 * a * c; } while (D === 0);
+            const x0 = gInt(-2, 2), y0 = gInt(-2, 2), d = -(2 * a * x0 + b * y0), e = -(b * x0 + 2 * c * y0);
+            const r = 2 * a, s = b, t = 2 * c, delta = s * s - r * t, nat = delta > 0 ? 'selle' : (r > 0 ? 'min' : 'max');
+            const lib = { min: 'un minimum', max: 'un maximum', selle: 'pas un extremum (point selle)' };
+            return {
+                enonce: `<p>Soit $f(x, y) = ${dvPoly([[a, 'x^2'], [b, 'xy'], [c, 'y^2'], [d, 'x'], [e, 'y']])}$. Trouve son point critique $M_0$, puis sa nature.</p>`,
+                champs: [gNum('x', '$x_0$ =', x0, { groupe: 'Point critique' }), gNum('y', '$y_0$ =', y0, { groupe: 'Point critique' }), gChoix('n', nat, [['min', 'minimum'], ['max', 'maximum'], ['selle', 'pas d\'extremum (point selle)']], { groupe: 'Nature de M₀' })],
+                correction: `<p>$f'_x = ${dvPoly([[2 * a, 'x'], [b, 'y'], [d, '']])} = 0$ et $f'_y = ${dvPoly([[b, 'x'], [2 * c, 'y'], [e, '']])} = 0$ : la résolution du système donne $M_0(${x0}\\,;\\,${y0})$.</p><p>$r = ${r}$, $s = ${s}$, $t = ${t}$, donc $s^2 - rt = ${s * s} - (${r * t}) = ${delta}$. ${delta > 0 ? '$s^2 - rt > 0$ : ce n\'est pas un extremum.' : `$s^2 - rt < 0$ et $r ${r > 0 ? '>' : '<'} 0$ : c'est ${lib[nat]}.`}</p>`
+            };
+        }
+        function dvCompose() {
+            const a = gNonNul(-3, 3, 1)[0], b = gInt(-3, 3), p = gNonNul(-2, 3, 1)[0], q = gInt(-2, 2), m = gNonNul(-2, 2, 1)[0], t0 = gInt(-2, 2);
+            const X = p * t0 + q, Y = m * t0 * t0, xp = p, yp = 2 * m * t0;
+            const fx = 2 * a * X * Y + b * Y, fy = a * X * X + b * X, F = fx * xp + fy * yp;
+            return {
+                enonce: `<p>Soit $f(x, y) = ${dvPoly([[a, 'x^2y'], [b, 'xy']])}$, avec $x(t) = ${dvPoly([[p, 't'], [q, '']])}$ et $y(t) = ${dvPoly([[m, 't^2']])}$. On pose $F(t) = f(x(t), y(t))$. Calcule $F'(${t0})$ avec la formule de dérivation des fonctions composées.</p>`,
+                champs: [gNum('F', `$F'(${t0})$ =`, F, { groupe: 'Dérivée de la composée' })],
+                correction: `<p>$F'(t) = f'_x\\,x'(t) + f'_y\\,y'(t)$ avec $f'_x = ${dvPoly([[2 * a, 'xy'], [b, 'y']])}$ et $f'_y = ${dvPoly([[a, 'x^2'], [b, 'x']])}$.</p><p>En $t = ${t0}$ : $x = ${X}$, $y = ${Y}$, $x' = ${xp}$, $y' = ${yp}$. Donc $f'_x = ${fx}$, $f'_y = ${fy}$ et $F'(${t0}) = ${fx} \\times ${xp} + ${fy} \\times ${yp} = ${F}$.</p>`
+            };
+        }
+        function dvRectangle() {
+            const A = gInt(1, 3), B = gInt(1, 3);
+            if (Math.random() < 0.5) {
+                const m = gInt(0, 2), n = gInt(1, 2), I = (A ** (m + 1) / (m + 1)) * (B ** (n + 1) / (n + 1));
+                const fx = m === 0 ? '' : (m === 1 ? 'x' : `x^${m}`), fy = n === 1 ? 'y' : `y^${n}`;
+                return {
+                    enonce: `<p>Calcule $I = \\displaystyle\\iint_R ${fx}${fy}\\,dx\\,dy$ sur le rectangle $R = [0, ${A}] \\times [0, ${B}]$ (arrondi au centième).</p>`,
+                    champs: [gNum('I', '$I$ =', I, { groupe: 'Intégrale double' })],
+                    correction: `<p>La fonction est un produit $g(x)\\,h(y)$ sur un rectangle : par Fubini, $I = \\displaystyle\\int_0^{${A}} ${m === 0 ? '1' : fx}\\,dx \\times \\int_0^{${B}} ${fy}\\,dy = \\frac{${A}^{${m + 1}}}{${m + 1}} \\times \\frac{${B}^{${n + 1}}}{${n + 1}} = ${centiemeTeX(A ** (m + 1) / (m + 1))} \\times ${centiemeTeX(B ** (n + 1) / (n + 1))} \\approx ${centiemeTeX(I)}$.</p>`
+                };
+            }
+            const a = gNonNul(-3, 3, 1)[0], b = gNonNul(-3, 3, 1)[0], I = a * A * A * B / 2 + b * A * B * B / 2;
+            return {
+                enonce: `<p>Calcule $I = \\displaystyle\\iint_R (${dvPoly([[a, 'x'], [b, 'y']])})\\,dx\\,dy$ sur $R = [0, ${A}] \\times [0, ${B}]$.</p>`,
+                champs: [gNum('I', '$I$ =', I, { groupe: 'Intégrale double' })],
+                correction: `<p>Fubini, en intégrant d'abord en $y$ : $\\displaystyle\\int_0^{${B}} (${dvPoly([[a, 'x'], [b, 'y']])})\\,dy = ${dvPoly([[a * B, 'x'], [b * B * B / 2, '']])}$, puis $\\displaystyle\\int_0^{${A}} (${dvPoly([[a * B, 'x'], [b * B * B / 2, '']])})\\,dx = ${centiemeTeX(a * B * A * A / 2)} + (${centiemeTeX(b * B * B * A / 2)}) = ${centiemeTeX(I)}$.</p>`
+            };
+        }
+        function dvTriangle() {
+            const A = gInt(1, 4), k = choisir(['1', 'x', 'y']);
+            const I = k === '1' ? A * A / 2 : (k === 'x' ? A ** 3 / 3 : A ** 3 / 6);
+            const inter = k === '1' ? 'x' : (k === 'x' ? 'x^2' : '\\frac{x^2}{2}'), prim = k === '1' ? `\\frac{x^2}{2}` : (k === 'x' ? '\\frac{x^3}{3}' : '\\frac{x^3}{6}');
+            return {
+                enonce: `<p>$T$ est le triangle $0 \\leq x \\leq ${A}$, $0 \\leq y \\leq x$. Calcule $I = \\displaystyle\\iint_T ${k === '1' ? '1' : k}\\,dx\\,dy$ (arrondi au centième)${k === '1' ? ', c\'est-à-dire l\'aire de T' : ''}.</p>`,
+                champs: [gNum('I', '$I$ =', I, { groupe: 'Intégrale sur le triangle' })],
+                correction: `<p>Le domaine est régulier selon $y$ : pour $x$ fixé, $y$ va de $0$ à $x$. $\\displaystyle\\int_0^x ${k === '1' ? '1' : k}\\,dy = ${inter}$, puis $\\displaystyle\\int_0^{${A}} ${inter}\\,dx = \\left[${prim}\\right]_0^{${A}} \\approx ${centiemeTeX(I)}$.</p>`
+            };
+        }
+        function dvPolaire() {
+            const R = gInt(1, 3), sect = choisir([[2, 'le disque'], [1, 'le demi-disque supérieur ($y \\geq 0$)'], [0.5, 'le quart de disque ($x \\geq 0$, $y \\geq 0$)']]), carre = Math.random() < 0.6;
+            const th = sect[0], k = carre ? th * R ** 4 / 4 : th * R * R / 2;
+            const thTeX = th === 2 ? '2\\pi' : (th === 1 ? '\\pi' : '\\frac{\\pi}{2}');
+            return {
+                enonce: `<p>Calcule $I = \\displaystyle\\iint_D ${carre ? '(x^2 + y^2)' : '1'}\\,dx\\,dy$ où $D$ est ${sect[1]} de centre $O$ et de rayon ${R}. Donne $k$ tel que $I = k\\pi$.</p>`,
+                champs: [gNum('k', '$k$ =', k, { groupe: 'I = kπ' })],
+                correction: `<p>En polaires, $dx\\,dy = r\\,dr\\,d\\theta$, avec $0 \\leq r \\leq ${R}$ et $\\theta$ sur un intervalle de longueur $${thTeX}$.${carre ? ' Et $x^2 + y^2 = r^2$.' : ''}</p><p>$I = \\displaystyle\\int d\\theta \\int_0^{${R}} ${carre ? 'r^3' : 'r'}\\,dr = ${thTeX} \\times ${carre ? `\\frac{${R}^4}{4}` : `\\frac{${R}^2}{2}`} = ${centiemeTeX(k)}\\,\\pi$, donc $k = ${centiemeTeX(k)}$.</p>`
+            };
+        }
+        function dvQ() {
+            return qcm(...choisir([
+                ['Pour calculer f′ₓ, on dérive par rapport à x en considérant…', 'c', [['c', 'y comme une constante'], ['z', 'y comme nul'], ['d', 'y comme une fonction de x']], 'C\'est la dérivée de l\'application partielle.'],
+                ['Une fonction continue par rapport à chacune de ses variables est-elle forcément continue ?', 'n', [['n', 'non'], ['o', 'oui, toujours'], ['p', 'oui, si elle est polynomiale seulement']], 'Contre-exemple : 2xy/(x² + y²).'],
+                ['Les courbes de niveau de f(x, y) = x² + y² sont…', 'c', [['c', 'des cercles centrés en O'], ['h', 'des hyperboles'], ['d', 'des droites']], 'x² + y² = C : cercle de rayon √C.'],
+                ['Si f′ₓ(M₀) = f′ᵧ(M₀) = 0, alors M₀ est…', 'p', [['p', 'un point critique, pas forcément un extremum'], ['m', 'forcément un minimum'], ['e', 'forcément un extremum']], 'Exemple : x² − y² en O.'],
+                ['En un point critique, s² − rt < 0 et r > 0 : c\'est…', 'm', [['m', 'un minimum'], ['M', 'un maximum'], ['s', 'un point selle']], ''],
+                ['En un point critique, s² − rt > 0 : c\'est…', 's', [['s', 'un point selle (pas d\'extremum)'], ['m', 'un minimum'], ['M', 'un maximum']], ''],
+                ['Le théorème de Schwarz affirme que, sous hypothèse de continuité…', 'e', [['e', "$f''_{xy} = f''_{yx}$"], ['n', "$f''_{x^2} = f''_{y^2}$"], ['z', "$f''_{xy} = 0$"]], 'Il n\'y a que trois dérivées secondes distinctes.'],
+                ['Si F(t) = f(x(t), y(t)), alors F′(t) = …', 'b', [['b', "$f'_x\\,x'(t) + f'_y\\,y'(t)$"], ['p', "$f'_x \\times f'_y$"], ['s', "$x'(t) + y'(t)$"]], ''],
+                ['Le théorème de Fubini permet de…', 'f', [['f', 'calculer une intégrale double par deux intégrales simples successives'], ['d', 'dériver une fonction composée'], ['e', 'trouver les extremums']], ''],
+                ['∬_R dx dy sur un rectangle R vaut…', 'a', [['a', 'l\'aire de R'], ['v', 'le volume de R'], ['z', '0']], ''],
+                ['En coordonnées polaires, dx dy devient…', 'r', [['r', '$r\\,dr\\,d\\theta$'], ['d', '$dr\\,d\\theta$'], ['c', '$r^2\\,dr\\,d\\theta$']], 'Le jacobien vaut r.'],
+                ['Le jacobien du changement x = u + v, y = u − v vaut…', 'm', [['m', '−2'], ['d', '2'], ['z', '0']], 'Déterminant |1 1 ; 1 −1| = −1 − 1 ; on utilise sa valeur absolue 2 dans l\'intégrale.'],
+                ['Le centre d\'inertie d\'une plaque homogène triangulaire (0,0), (b,0), (0,h) est…', 'g', [['g', '(b/3 ; h/3)'], ['m', '(b/2 ; h/2)'], ['o', '(b ; h)']], ''],
+                ['Le volume d\'une boule de rayon R, obtenu par intégrale double, vaut…', 'b', [['b', '$\\frac43\\pi R^3$'], ['s', '$4\\pi R^2$'], ['a', '$\\pi R^2$']], '']
+            ]));
+        }
+        EXB('m2-deuxvar', 'm2-deuxvar', 'Maths • 2ème Année', 'Fonctions de deux variables', 'Fonctions de deux variables : dérivées partielles, extremums, intégrales doubles', { id: 'dvx', types: { dp: dvPartielles, d2: dvSecondes, extr: dvExtremum, comp: dvCompose, rect: dvRectangle, tri: dvTriangle, pol: dvPolaire, q: dvQ }, libelles: { tout: 'Tout', dp: 'Dérivées partielles', d2: 'Dérivées secondes', extr: 'Extremums', comp: 'Fonction composée', rect: 'Intégrale sur un rectangle', tri: 'Intégrale sur un triangle', pol: 'Coordonnées polaires', q: 'QCM de cours' } }, 'grid-3x3');
+        Object.assign(RENVOIS, { 'm2-deuxvar': { dp: [4], d2: [4], extr: [7], comp: [5], rect: [8], tri: [9], pol: [10], q: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11] } });
 
         // ==========================================
         // EST 2ème année • CATIA V5 : assemblage paramétré et tôlerie

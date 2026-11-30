@@ -66,7 +66,7 @@
         'm1-limites': ['m1x-m1-limites'], 'm1-derivation': ['m1x-m1-derivation'],
         'm1-fonctions': ['m1x-m1-fonctions'], 'm1-complexes': ['m1x-m1-complexes'], 'm1-suites': ['m1x-m1-suites'],
         'm1-integrale': ['m1x-m1-integrale'], 'm1-edo': ['m1x-m1-edo'], 'm1-fourier': ['m1x-m1-fourier'],
-        'maths-geo-bary': ['gba'], 'maths-geo-scal': ['gsc'], 'maths-geo-vect': ['gve'], 'm2-fvect': ['fve'],
+        'maths-geo-bary': ['gba'], 'maths-geo-scal': ['gsc'], 'maths-geo-vect': ['gve'], 'm2-fvect': ['fve'], 'm2-deuxvar': ['dvx'],
         'eco1-typo': ['ety'], 'eco1-stocks': ['est'], 'eco1-seuil': ['esr'], 'eco1-amort': ['eam'], 'eco1-bilan': ['ebi'], 'eco1-resultat': ['ecr'], 'eco1-sig': ['esg'], 'eco2-analyse': ['ean'], 'eco2-financement': ['efi'], 'eco2-travail': ['edw'], 'eco2-contrats': ['ect'], 'eco2-strategie': ['esd'], 'eco2-partenaires': ['ecp'],
         'cm1-statique': ['cst'], 'cm1-torseurs': ['trs'], 'cm1-cotation': ['cot'], 'cm1-vecteurs': ['cvc'], 'cm1-cinematique': ['cci'], 'cm2-inertie': ['iner'], 'cm2-dynamique': ['dyn'], 'est1-af': ['eaf'],
         'est1-dessin': ['edt'], 'est2-assemblage': ['eas'], 'est2-tolerie': ['etl'], 'oi2-gps': ['gps'], 'phys-sli': ['sli'],
