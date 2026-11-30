@@ -83,6 +83,7 @@ export const LIEUX_LECONS = {
   "maths-vecto": ["a2/maths"],
   "maths-geo": ["a2/maths"],
   "m2-fvect": ["a2/maths"],
+  "m2-deuxvar": ["a2/maths"],
   "est2-assemblage": ["a2/est"],
   "est2-tolerie": ["a2/est"],
   "eco2-analyse": ["a2/eco"],

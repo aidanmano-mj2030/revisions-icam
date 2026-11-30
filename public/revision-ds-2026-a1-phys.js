@@ -1,6 +1,6 @@
 /*
  * Studicam : contenu de la Révision DS de physique de 1ère année (chapitres 1 à 4).
- * Date du DS à confirmer (dateAConfirmer). Parties : Cours (ch. 1 à 4) et Anciens DS (DS n°2 de
+ * Rangée dans « DS passés » (archive: true), date jamais précisée (dateAConfirmer). Parties : Cours (ch. 1 à 4) et Anciens DS (DS n°2 de
  * 2021, 2023 et 2025, regroupés par type d'exercice, corrections refaites par nous, sans nom d'élève).
  *
  * Chargé par index.html juste après revision-ds.js, qui l'affiche sur l'accueil de 1ère année
@@ -363,7 +363,7 @@
     };
 
     RD.enregistrer({
-        id: 'ds-2026-a1-phys', annee: 'a1', date: new Date(2026, 11, 12), dateAConfirmer: true, libelle: 'date à confirmer',
+        id: 'ds-2026-a1-phys', annee: 'a1', date: new Date(2026, 11, 12), dateAConfirmer: true, archive: true, libelle: 'date non précisée',
         titre: 'DS de physique (chapitres 1 à 4)', titrePage: 'Révision DS : physique (chapitres 1 à 4)',
         resume: "Examen blanc, cours des chapitres 1 à 4, exercices des anciens DS corrigés, formules.",
         intro: "Grandeurs électriques, dipôles, théorèmes généraux et grandeurs sinusoïdales. Les QCM se corrigent au clic (Entraînement) ou à la fin (Mode DS), les exercices montrent leur correction étape par étape.",
