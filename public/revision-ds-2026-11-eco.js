@@ -327,6 +327,7 @@
 
     RD.enregistrer({
         id: 'ds-2026-11-eco', annee: 'a2', date: new Date(2026, 10, 30), libelle: 'lundi 30 novembre 2026',
+        archive: true,   // évaluation passée : rangée dans « DS passés »
         titre: "Évaluation d'éco-gestion (chapitres 3 à 6)", titrePage: "Révision : évaluation d'éco-gestion (chapitres 3 à 6)",
         resume: "Examen blanc, cours des chapitres 3 à 6, cas pratiques corrigés.",
         intro: "Les contrats, le droit du travail, le diagnostic stratégique et les contrats avec les partenaires. Les QCM se corrigent au clic (Entraînement) ou à la fin (Mode DS), les cas montrent leur correction étape par étape.",
