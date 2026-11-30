@@ -59,7 +59,7 @@ export function emailDepuisGoogle(infos, { clientId, nonce, maintenant }) {
 // ---------- Accès prof ----------
 // Années et matières des clés de progression (ids de MATIERES du site, en minuscules).
 export const ANNEES = ["a1", "a2"];
-export const MATIERES = ["cm", "ce", "aii", "oi", "est", "maths", "phys", "eco"];
+export const MATIERES = ["cm", "ce", "aii", "oi", "est", "maths", "phys", "eco", "ang"];
 export const ROLES = ["prof", "equipe"];
 
 // Révisions DS (public/revision-ds-<aaaa-mm>.js) : chapitres rangés par matière, et matière de
@@ -124,6 +124,11 @@ const DS_CHAPITRES = {
       // anciens DS
       "roue", "transmission", "bras", "treuil",
     ],
+  },
+  "ds-2026-12-ang": {
+    annee: "a2",
+    filtres: { vocab: "ang", grammar: "ang" },
+    ang: ["equipment", "airport", "connectivity", "industry", "terms", "permettre", "cancould", "makedo"],
   },
 };
 
