@@ -115,6 +115,16 @@ const DS_CHAPITRES = {
     filtres: { cours: "phys", annales: "phys" },
     phys: ["grandeurs", "dipoles", "theoremes", "sinus", "vraifaux", "reseaux", "expressions", "theoremesds", "oscillo"],
   },
+  "ds-2026-12-cm": {
+    annee: "a2",
+    filtres: { cours: "cm", rappels: "cm", annales: "cm" },
+    cm: [
+      // cours d'A2 et rappels d'A1
+      "point", "inertie", "cinetique", "engrenages", "torseurs", "statique", "graphique", "cotation",
+      // anciens DS
+      "roue", "transmission", "bras", "treuil",
+    ],
+  },
 };
 
 // Clés exactes de la Révision DS rangées dans annee/matiere : chapitres et examen blanc filtré
