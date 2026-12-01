@@ -128,7 +128,7 @@ const DS_CHAPITRES = {
   "ds-2026-12-ang": {
     annee: "a2",
     filtres: { vocab: "ang", grammar: "ang" },
-    ang: ["equipment", "airport", "connectivity", "industry", "terms", "permettre", "cancould", "makedo"],
+    ang: ["equipment", "airport", "connectivity", "industry", "terms", "keywords", "permettre", "cancould", "makedo"],
   },
 };
 

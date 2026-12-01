@@ -247,6 +247,15 @@
         ['scheduling', 'planning', 'planification'],
         ['rollout', 'making a product or service available for the 1st time', 'mise en service']
     ];
+    // Encadrés « Keywords » du manuel (traductions du manuel) : [mot, traduction]
+    const KW_IIOT = [
+        ['an asset', 'une ressource (ici)'], ['a computing device', 'un appareil informatique'], ['faulty', 'défectueux'], ['to hamper', 'entraver'],
+        ['to occur', 'se produire'], ['predictive maintenance', "l'entretien prédictif"], ['a rollout', 'un déploiement']
+    ];
+    const KW_ADD = [
+        ['a blueprint', 'un plan, une épure'], ['forging', 'le forgeage'], ['a layer', 'une couche'], ['materials', 'les matériaux'],
+        ['moulding', 'le moulage'], ['a process', 'un procédé'], ['a standard means', 'une méthode standardisée'], ['a tool', 'un outil']
+    ];
     const ETAPES = ['Industry 1.0 (1784)', 'Industry 2.0 (1870)', 'Industry 3.0 (1969)', 'Industry 4.0 (today)'];
     const etape = (mot, k, expl) => ({ q: `In the timeline, which stage of industry does « ${mot} » belong to?`, opts: ETAPES.slice(), ok: [k], expl, src: 'Exercise 3 – Match the words with the stage of industry' });
     const paires = (liste, i) => liste.map((l) => [l[0], l[i]]);
@@ -338,6 +347,18 @@
             ],
             qcm: TERMS.map((_, k) => associer(paires(TERMS, 1), k, 'Definition of', 'Exercise 2 – Match the terms with their definitions'))
                 .concat(TERMS.map((_, k) => associer(paires(TERMS, 2), k, 'Traduction de', 'Technology and working practices (traduction DeepL)')))
+        },
+        {
+            id: 'keywords', code: 'KEYWORDS', titre: 'Keywords : IIoT and additive manufacturing', sous: 'Les mots des deux encadrés « Keywords » du manuel, avec leur traduction',
+            sections: [
+                S('Keywords : the Industrial Internet of Things (IIoT)', 'cpu',
+                    T(['Word', 'Traduction (manuel)'], KW_IIOT.map(([w, fr]) => [`<b>${w}</b>`, fr]))),
+                S('Keywords : additive manufacturing', 'printer',
+                    T(['Word', 'Traduction (manuel)'], KW_ADD.map(([w, fr]) => [`<b>${w}</b>`, fr])),
+                    NOTE('Même mot, autre traduction', `Ici le manuel traduit <b>asset</b> par « une ressource », <b>rollout</b> par « un déploiement » et <b>predictive maintenance</b> par « l'entretien prédictif ». Dans les autres chapitres, DeepL donne « actif », « mise en service » et « maintenance prédictive » : le sens dépend du contexte.`))
+            ],
+            qcm: KW_IIOT.map((_, k) => associer(KW_IIOT, k, 'Traduction de', 'Keywords – IIoT'))
+                .concat(KW_ADD.map((_, k) => associer(KW_ADD, k, 'Traduction de', 'Keywords – additive manufacturing')))
         }
     ];
 
@@ -355,7 +376,7 @@
 
     const PARTIES = {
         vocab: { titre: 'Anglais : vocabulary', court: 'Vocabulary', icone: 'languages', sujets: VOCAB,
-            intro: `Le vocabulaire vu en cours : le matériel informatique, les problèmes à l'aéroport, l'Industrie 4.0 et les termes de « Technology and working practices ». Les mots qui ont une définition se révisent deux fois (définition, puis traduction), les autres seulement en traduction. Les traductions viennent de DeepL, sauf celles de l'encadré Equipment, qui sont celles du manuel.` },
+            intro: `Le vocabulaire vu en cours : le matériel informatique, les problèmes à l'aéroport, l'Industrie 4.0, les termes de « Technology and working practices » et les encadrés « Keywords » du manuel. Les mots qui ont une définition se révisent deux fois (définition, puis traduction), les autres seulement en traduction. Les traductions viennent de DeepL, sauf celles des encadrés du manuel (Equipment et Keywords).` },
         grammar: { titre: 'Anglais : grammar', court: 'Grammar', icone: 'book-open', sujets: GRAMMAR,
             intro: `Les trois fiches de grammaire vues en cours : traduire « permettre », CAN / COULD / WILL BE ABLE TO, MAKE or DO. Les exercices reprennent exactement les phrases des fiches, avec la bonne réponse ; les traductions viennent de DeepL.` }
     };
@@ -363,7 +384,7 @@
     RD.enregistrer({
         id: 'ds-2026-12-ang', annee: 'a2', date: new Date(2026, 11, 5), libelle: 'samedi 5 décembre 2026',
         titre: "DS d'anglais", titrePage: "Révision DS : anglais",
-        resume: "Examen blanc, vocabulaire (equipment, airport chaos, connectivity, industry 4.0, working practices), grammaire (permettre, can / could, make or do), exercices du cours corrigés.",
+        resume: "Examen blanc, vocabulaire (equipment, airport chaos, connectivity, industry 4.0, working practices, keywords), grammaire (permettre, can / could, make or do), exercices du cours corrigés.",
         intro: "Le même jour que le DS de CM. Les QCM se corrigent au clic (Entraînement) ou à la fin (Mode DS), les exercices de réécriture et de traduction montrent la correction.",
         parties: PARTIES, ordre: ['vocab', 'grammar'], filtres: [['tout', 'Tout'], ['vocab', 'Vocabulary'], ['grammar', 'Grammar']],
         onglets: { vocab: 'Vocabulary', grammar: 'Grammar' },
