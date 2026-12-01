@@ -3493,7 +3493,7 @@
             "oi1-courants", "oi1-projet", "oi1-valeur", "oi1-usinage", "oi1-surfaces", "oi1-mipmap", "oi1-contrat", "oi1-coupe", "oi1-production",
             "eco1-typologie", "eco1-fonctions", "eco1-environnement", "eco1-partenaires", "eco1-processus", "eco1-politique", "eco1-couts", "eco1-amortissements", "eco1-entreprise", "eco1-bilan", "eco1-resultat", "eco1-sig",
             "maths-dl", "maths-matrices", "maths-vecto", "maths-geo", "m2-fvect", "m2-deuxvar",
-            "phys-sli", "phys-semi", "phys-redress", "phys-hacheur", "phys-onduleur", "phys-can",
+            "phys-sli", "phys-semi", "phys-redress", "phys-hacheur", "phys-onduleur", "phys-gradateur", "phys-can", "phys-cna", "phys-transfo",
             "cm2-engrenages", "cm2-point", "cm2-inertie", "cm2-dynamique",
             "ce2-dimensions", "ce2-triphase", "ce2-polaires", "ce2-magneto", "ce2-choix", "ce2-asynchrone", "ce2-synchrone", "ce2-variateurs",
             "aii2-gemma", "aii2-grafcet", "aii2-asserv",
@@ -17772,6 +17772,176 @@
         Object.assign(RENVOIS, { 'est2-assemblage': { q: [2, 3, 4, 5, 6, 7], cont: [6] }, 'est2-tolerie': { outil: [3], icone: [3], q: [2, 3, 6], dev: [4] } });
 
         // ==========================================
+        // Physique A2, chapitre 14 : gradateur
+        // ==========================================
+        CHAPITRES["2ème Année"].PHYS.push({ num: "Chapitre n°14", titre: "Gradateur", desc: "Convertisseur alternatif-alternatif : deux thyristors tête-bêche, angle de retard α, charge résistive (valeur efficace, puissance), charge inductive (cas φ < α et φ > α).", lecon: "phys-gradateur", exo: "phys-gradateur" });
+        const gradU = (V, aDeg) => { const a = aDeg * Math.PI / 180; return V * Math.sqrt(1 - a / Math.PI + Math.sin(2 * a) / (2 * Math.PI)); };
+        function svgGradSymbole() {
+            let o = `<rect x="80" y="14" width="80" height="70" rx="3"/>` + PF.L(80, 84, 160, 14) + PF.L(30, 49, 80, 49) + PF.L(160, 49, 210, 49);
+            o += `<path d="M88 40q8 -26 16 0t16 0" stroke="${CB}"/>` + `<path d="M126 70l6 -12q4 12 8 0l6 12" stroke="${SVG_ACCENT}"/>`;
+            o += PF.t(40, 40, 'v', { s: 12, b: 1, c: CB, i: 1 }) + PF.t(200, 40, 'u', { s: 12, b: 1, c: SVG_ACCENT, i: 1 }) + PF.t(120, 102, 'alternatif → alternatif, même fréquence', { s: 10, c: SVG_DISCRET });
+            return PF.svg(240, 110, o, 'Symbole du gradateur : une sinusoïde en entrée, une sinusoïde découpée en sortie', 260);
+        }
+        function svgGradMontage() {
+            let o = PF.L(40, 40, 40, 78) + PF.src(40, 90, '', true) + PF.L(40, 102, 40, 150) + PF.L(40, 40, 110, 40) + PF.L(110, 20, 110, 60) + PF.L(110, 20, 140, 20) + PF.L(110, 60, 140, 60);
+            o += PF.thyristor(160, 20, 0) + PF.thyristor(160, 60, 180) + PF.L(180, 20, 210, 20) + PF.L(180, 60, 210, 60) + PF.L(210, 20, 210, 60) + PF.L(210, 40, 290, 40);
+            o += PF.t(160, 10, 'Th1', { s: 10, b: 1, c: SVG_ACCENT }) + PF.t(160, 84, 'Th2', { s: 10, b: 1, c: SVG_ACCENT });
+            o += PF.L(290, 40, 290, 75) + PF.res(290, 95, 90) + PF.L(290, 115, 290, 150) + PF.L(40, 150, 290, 150) + PF.t(302, 99, 'charge', { a: 'start', s: 10, c: SVG_DISCRET });
+            o += PF.fleche(14, 146, 14, 46, CB) + PF.t(8, 100, 'v', { a: 'end', s: 12, b: 1, c: CB, i: 1 }) + PF.fleche(250, 146, 250, 46, SVG_ACCENT) + PF.t(244, 100, 'u', { a: 'end', s: 12, b: 1, c: SVG_ACCENT, i: 1 }) + PF.fleche(230, 40, 270, 40, CR) + PF.t(250, 33, 'i', { s: 11, b: 1, c: CR, i: 1 });
+            return PF.svg(350, 160, o, 'Gradateur monophasé : deux thyristors tête-bêche entre la source v et la charge, qui reçoit la tension u', 350);
+        }
+        // Chronogrammes v, u, i sur deux périodes (θ de 0 à 4π), angle de retard a et déphasage phi de la charge (en degrés)
+        function svgGradChrono(aDeg, phiDeg, o2 = {}) {
+            const a = aDeg * Math.PI / 180, phi = phiDeg * Math.PI / 180, tp = Math.tan(phi), Im = Math.cos(phi);
+            const brut = (th, th0, k) => Math.sin(th - k * Math.PI - phi) - Math.sin(a - phi) * (tp > 1e-9 ? Math.exp(-(th - th0) / tp) : 0);
+            // extinction de la conduction commencée en a (demi-alternance positive)
+            let beta = Math.PI;
+            if (phi < a) { for (let th = a + 1e-3; th < a + 2 * Math.PI; th += 1e-3) if (brut(th, a, 0) <= 0) { beta = th; break; } }
+            const etat = (th) => {
+                if (phi >= a) return { u: Math.sin(th), i: Im * Math.sin(th - phi) };
+                for (let k = -1; k < 5; k++) {
+                    const th0 = k * Math.PI + a, th1 = k * Math.PI + beta;
+                    if (th >= th0 && th < th1) { const s = k % 2 === 0 ? 1 : -1; return { u: Math.sin(th), i: s * Im * brut(th, th0, k) }; }
+                }
+                return { u: 0, i: 0 };
+            };
+            const W = 420, x0 = 40, x1 = 400, H = 50, N = 600, X = (th) => x0 + th / (4 * Math.PI) * (x1 - x0);
+            const lignes = [['v', CB, (th) => Math.sin(th)], ['u', SVG_ACCENT, (th) => etat(th).u], ['i', CR, (th) => etat(th).i]];
+            let out = '';
+            lignes.forEach(([lab, col, f], r) => {
+                const yc = 52 + r * 84, Y = (v) => yc - v * H * 0.85;
+                out += PF.L(x0, yc - H, x0, yc + H, SVG_DISCRET) + PF.L(x0, yc, x1 + 8, yc, SVG_DISCRET) + PF.t(x0 - 8, yc - 20, lab, { a: 'end', s: 12, b: 1, c: col, i: 1 });
+                if (lab !== 'v') out += `<path d="M${X(0)} ${Y(0)}` + Array.from({ length: N + 1 }, (_, k) => { const th = k / N * 4 * Math.PI; return `L${X(th).toFixed(1)} ${Y(lab === 'i' ? Im * Math.sin(th - phi) : Math.sin(th)).toFixed(1)}`; }).join('') + `" stroke="${SVG_DISCRET}" stroke-dasharray="2 3" stroke-width="1"/>`;
+                let d = '';
+                for (let k = 0; k <= N; k++) { const th = k / N * 4 * Math.PI; d += (k ? 'L' : 'M') + X(th).toFixed(1) + ' ' + Y(f(th)).toFixed(1); }
+                out += `<path d="${d}" stroke="${col}" stroke-width="1.8"/>`;
+            });
+            [a, Math.PI + a, 2 * Math.PI + a, 3 * Math.PI + a].forEach((th, k) => { out += PF.L(X(th), 8, X(th), 256, SVG_DISCRET, "3 3") + PF.t(X(th), 284, k % 2 ? "Th2" : "Th1", { s: 9, b: 1, c: SVG_ACCENT }); });
+            out += PF.t(X(a), 270, "α", { s: 10, c: SVG_DISCRET }) + PF.t(X(Math.PI + a), 270, "π+α", { s: 10, c: SVG_DISCRET }) + PF.t(X(Math.PI) + 8, 64, "π", { s: 9, c: SVG_DISCRET }) + PF.t(X(2 * Math.PI) + 10, 64, "2π", { s: 9, c: SVG_DISCRET }) + PF.t(x1 + 12, 56, "θ", { s: 10, c: SVG_DISCRET, a: "start" });
+            if (o2.titre) out += PF.t(W / 2, 302, o2.titre, { s: 10, b: 1 });
+            return PF.svg(W, o2.titre ? 310 : 292, out, `Chronogrammes de v, u et i pour α = ${aDeg}°${phiDeg ? ` et φ = ${phiDeg}°` : ' sur charge résistive'} ; les impulsions de commande de Th1 et Th2 sont en pointillés`, 440);
+        }
+        function svgGradPuissance() {
+            const x0 = 50, x1 = 380, y0 = 150, h = 120, X = (a) => x0 + a / 180 * (x1 - x0), Y = (p) => y0 - p / 1500 * h;
+            let o = PF.L(x0, y0, x1 + 8, y0, SVG_DISCRET) + PF.L(x0, y0, x0, y0 - h - 10, SVG_DISCRET), d = '';
+            for (let k = 0; k <= 180; k++) { const r = gradU(1, k); d += (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(1500 * r * r).toFixed(1); }
+            o += `<path d="${d}" stroke="${SVG_ACCENT}" stroke-width="2"/>`;
+            [0, 500, 1000, 1500].forEach(p => { o += PF.L(x0 - 4, Y(p), x0, Y(p), SVG_DISCRET) + PF.t(x0 - 7, Y(p) + 3, String(p), { a: 'end', s: 9, c: SVG_DISCRET }); });
+            [0, 45, 90, 135, 180].forEach(a => { o += PF.L(X(a), y0, X(a), y0 + 4, SVG_DISCRET) + PF.t(X(a), y0 + 15, a + '°', { s: 9, c: SVG_DISCRET }); });
+            o += PF.t(x0 - 4, 16, 'P (W)', { s: 10, b: 1, c: SVG_DISCRET }) + PF.t(x1 + 4, y0 + 15, 'α', { s: 11, b: 1, c: SVG_DISCRET, a: 'start' }) + `<circle cx="${X(90)}" cy="${Y(750)}" r="3" fill="${CR}" stroke="none"/>` + PF.t(X(90) + 8, Y(750) - 4, 'α = 90° : P = Pmax / 2', { a: 'start', s: 9, c: CR });
+            return PF.svg(420, 175, o, 'Puissance d\'un radiateur de 1 500 W commandé par gradateur, en fonction de α : de 1 500 W à α = 0 jusqu\'à 0 à α = 180°', 420);
+        }
+        function svgGradCompensateur() {
+            let o = PF.L(20, 20, 400, 20) + PF.L(20, 40, 400, 40) + PF.t(408, 24, 'réseau', { a: 'start', s: 9, c: SVG_DISCRET });
+            [60, 100].forEach(x => { o += PF.L(x, 20, x, 70) + PF.cap(x, 90, 90) + PF.L(x, 110, x, 130); });
+            o += PF.L(60, 130, 100, 130) + PF.t(80, 146, 'condensateurs', { s: 9, c: SVG_DISCRET });
+            o += PF.L(200, 40, 200, 60) + PF.L(200, 60, 230, 60) + PF.thyristor(250, 50, 0) + PF.thyristor(250, 70, 180) + PF.L(230, 50, 230, 70) + PF.L(270, 50, 270, 70) + PF.L(270, 60, 290, 60) + PF.ind(310, 60, 0) + PF.L(330, 60, 350, 60) + PF.L(350, 60, 350, 130) + PF.L(200, 130, 350, 130) + PF.L(200, 130, 200, 40);
+            o += PF.t(275, 100, 'gradateur + inductance', { s: 9, c: SVG_ACCENT }) + PF.t(275, 146, 'α règle le courant dans L', { s: 9, c: SVG_DISCRET });
+            return PF.svg(450, 155, o, 'Compensateur : des condensateurs fixes et une inductance commandée par gradateur, en parallèle sur le réseau', 450);
+        }
+        LECONS["phys-gradateur"] = {
+            badge: "Physique • 2ème Année", titre: "Gradateur",
+            sections: () => [
+                { titre: "1. Définition et symbole", icone: "sliders-horizontal", contenu: [
+                    H.p(R`Un gradateur est un <strong>convertisseur statique alternatif-alternatif</strong> : à partir d'une tension alternative, il produit une tension alternative de <strong>valeur efficace réglable</strong>.`),
+                    H.liste([R`même <strong>fréquence</strong> $f$ en sortie qu'en entrée ;`, R`valeur efficace de sortie <strong>inférieure</strong> à celle d'entrée.`]),
+                    H.figure(svgGradSymbole(), "Symbole synoptique du gradateur.")
+                ].join('') },
+                { titre: "2. Structure : deux thyristors tête-bêche", icone: "git-compare", contenu: [
+                    H.p(R`Le gradateur monophasé est fait de <strong>deux thyristors montés tête-bêche</strong> (en parallèle, en sens opposés), <strong>commandés de façon symétrique</strong> : $Th_1$ reçoit son impulsion à l'angle $\alpha$ (angle de retard à l'amorçage), $Th_2$ à $\pi + \alpha$.`),
+                    H.figure(svgGradMontage(), "Th1 laisse passer l'alternance positive, Th2 l'alternance négative."),
+                    H.note(R`Rappel (chapitre 10) : un thyristor s'<strong>amorce</strong> s'il est polarisé en direct <strong>et</strong> reçoit une impulsion sur sa gâchette ; il se <strong>bloque</strong> quand le courant qui le traverse s'annule.`)
+                ].join('') },
+                { titre: "3. Débit sur une charge résistive", icone: "flame", contenu: [
+                    H.tableau(["Intervalle", "Ce qui se passe", "u et i"], [
+                        ["$0 \\to \\alpha$", "$v > 0$ : seul $Th_1$ pourrait conduire, mais il n'est pas encore amorcé ($Th_2$ est bloqué)", "$u = 0$, $i = 0$"],
+                        ["$\\alpha \\to \\pi$", "$Th_1$ est amorcé et conduit", "$u = v$, $i = v/R$"],
+                        ["$\\pi \\to \\pi + \\alpha$", "$i$ s'annule en $\\pi$ : $Th_1$ se bloque ; $v < 0$, $Th_2$ n'est pas encore amorcé", "$u = 0$, $i = 0$"],
+                        ["$\\pi + \\alpha \\to 2\\pi$", "$Th_2$ est amorcé et conduit", "$u = v$, $i = v/R$"]
+                    ]),
+                    H.figure(svgGradChrono(60, 0), "α = 60° : la charge ne reçoit que la fin de chaque alternance (sinusoïde en pointillés : v)."),
+                    H.p(R`Avec $V$ la valeur efficace de $v$, on montre que :`),
+                    H.formule(R`U = V\sqrt{1 - \frac{\alpha}{\pi} + \frac{\sin 2\alpha}{2\pi}} \qquad I = \frac{U}{R} \qquad P = U \times I = \frac{U^2}{R}`),
+                    H.note(R`$\alpha$ en <strong>radians</strong> dans la formule. $\alpha = 0$ : $U = V$ (tout passe) ; $\alpha = \pi/2$ : $U = V/\sqrt2$, la puissance est divisée par 2 ; $\alpha = \pi$ : $U = 0$.`),
+                    H.p(R`<strong>Application</strong> : réglage d'un chauffage (radiateur). En changeant $\alpha$, on règle la puissance de 0 à $P_{max} = V^2/R$ :`),
+                    H.formule(R`P = P_{max}\left(1 - \frac{\alpha}{\pi} + \frac{\sin 2\alpha}{2\pi}\right)`),
+                    H.figure(svgGradPuissance(), "Radiateur de 1 500 W : la puissance baisse quand α augmente.")
+                ].join('') },
+                { titre: "4. Débit sur une charge inductive", icone: "waves", contenu: [
+                    H.p(R`Avec une charge $R$, $L$, l'inductance <strong>retarde l'annulation du courant</strong>, donc le blocage des thyristors, par rapport à l'annulation de $v$. En sinusoïdal, le retard de $i$ sur $v$ vaut :`),
+                    H.formule(R`\varphi = \tan^{-1}\left(\frac{L\omega}{R}\right) \qquad \omega = 2\pi f`),
+                    H.p(R`Tout dépend de la comparaison entre $\varphi$ et $\alpha$.`),
+                    H.p(R`<strong>Cas 1 : $\varphi < \alpha$</strong> (conduction discontinue).`),
+                    H.liste([
+                        R`de $0$ à $\theta_1$ : $i < 0$, $Th_2$ conduit encore ($Th_1$ bloqué) : $u = v$ ;`,
+                        R`de $\theta_1$ à $\alpha$ : $i$ s'annule, $Th_2$ se bloque ; $Th_1$ n'est pas encore amorcé : $u = 0$, $i = 0$ ;`,
+                        R`en $\theta = \alpha$ : $v > 0$, $Th_1$ est amorcé, il conduit : $u = v$.`
+                    ]),
+                    H.figure(svgGradChrono(110, 45), "φ = 45° < α = 110° : u suit v un peu après π (le courant met du temps à s'annuler), puis reste nul jusqu'à l'amorçage suivant."),
+                    H.note(R`On est <strong>sûrement</strong> dans ce cas si $\alpha > \pi/2$, car $\varphi$ vaut au plus $\pi/2$ (inductance pure).`),
+                    H.p(R`<strong>Cas 2 : $\varphi > \alpha$</strong> (conduction continue). Le courant ne s'annule pas avant l'amorçage de l'autre thyristor : chaque thyristor ne se bloque qu'au moment où l'autre se met à conduire. Les deux conduisent tour à tour et <strong>$u = v$</strong> en permanence : le gradateur ne règle plus rien.`),
+                    H.formule(R`I_{max} = I\sqrt2 = \frac{V\sqrt2}{\sqrt{R^2 + (L\omega)^2}}`),
+                    H.figure(svgGradChrono(30, 60), "φ = 60° > α = 30° : u = v, et i est sinusoïdal, en retard de φ."),
+                    H.p(R`<strong>Application</strong> : la <strong>compensation (redressement) du facteur de puissance</strong>. Des condensateurs fixes fournissent de la puissance réactive ; une inductance commandée par gradateur en absorbe une quantité réglable par $\alpha$. On ajuste ainsi la puissance réactive totale.`),
+                    H.figure(svgGradCompensateur(), "Principe d'un compensateur : condensateurs et inductance commandée, en parallèle sur le réseau.")
+                ].join('') }
+            ]
+        };
+        const gradTeX = (x) => centiemeFR(x).replace(',', '{,}');
+        function gradEff() {
+            const V = choisir([230, 120, 48, 24]), a = choisir([30, 45, 60, 90, 120, 135, 150]), R = choisir([10, 20, 35, 50, 100]), U = gradU(V, a), I = U / R, P = U * I;
+            const ar = a / 180;
+            return { enonce: `<p>Un gradateur alimente une résistance $R = ${R}$ Ω sous $V = ${V}$ V efficaces. L'angle de retard vaut $\\alpha = ${a}°$. Calcule $U$, $I$ et la puissance $P$ reçue par la charge.</p>`,
+                champs: [gNum('u', '$U$ =', U, { unite: 'V' }), gNum('i', '$I$ =', I, { unite: 'A' }), gNum('p', '$P$ =', P, { unite: 'W' })],
+                correction: `<p>En radians : $\\alpha = ${a}° \\approx ${gradTeX(a * Math.PI / 180)}$ rad, donc $\\alpha / \\pi = ${a} / 180 \\approx ${(ar).toPrecision(3).replace('.', '{,}')}$ ;$\\sin 2\\alpha = \\sin ${2 * a}° = ${gradTeX(Math.sin(2 * a * Math.PI / 180))}$.</p><p>$U = ${V}\\sqrt{1 - ${(a / 180).toPrecision(3).replace('.', '{,}')} + \\dfrac{${(Math.sin(2 * a * Math.PI / 180)).toPrecision(3).replace('.', '{,}')}}{2\\pi}} \\approx ${gradTeX(U)}$ V.</p><p>$I = U / R \\approx ${gradTeX(I)}$ A ; $P = U I = U^2 / R \\approx ${gradTeX(P)}$ W.</p>` };
+        }
+        function gradRadiateur() {
+            const Pmax = choisir([1000, 1500, 2000, 2500]), a = choisir([30, 45, 60, 90, 120, 135]), k = gradU(1, a) ** 2, P = Pmax * k, V = 230, R = V * V / Pmax;
+            return { enonce: `<p>Un radiateur de ${Pmax} W (sous ${V} V, gradateur à pleine conduction) est commandé par un gradateur. Quelle est sa résistance ? Quelle puissance reçoit-il pour $\\alpha = ${a}°$ ?</p>`,
+                champs: [gNum('r', '$R$ =', R, { unite: 'Ω' }), gNum('p', '$P$ =', P, { unite: 'W' })],
+                correction: `<p>À $\\alpha = 0$, $U = V$ et $P_{max} = V^2 / R$, donc $R = ${V}^2 / ${Pmax} \\approx ${gradTeX(R)}$ Ω.</p><p>$P = P_{max}\\left(1 - \\dfrac{\\alpha}{\\pi} + \\dfrac{\\sin 2\\alpha}{2\\pi}\\right) = ${Pmax} \\times ${(k).toPrecision(4).replace('.', '{,}')} \\approx ${gradTeX(P)}$ W.</p>` };
+        }
+        function gradConduction() {
+            const a = choisir([30, 45, 60, 90, 120]);
+            let th = choisir([gInt(5, 175), gInt(185, 355)]);
+            if (Math.abs(th - a) < 3 || Math.abs(th - 180 - a) < 3) th += 5; // pas pile sur une impulsion
+            let rep, txt;
+            if (th < a) { rep = 'n'; txt = `$0 < \\theta < \\alpha$ : $Th_1$ n'est pas encore amorcé, $Th_2$ est bloqué ($v > 0$). Aucun ne conduit, $u = 0$.`; }
+            else if (th < 180) { rep = '1'; txt = `$\\alpha < \\theta < \\pi$ : $Th_1$ a été amorcé et conduit, $u = v$.`; }
+            else if (th < 180 + a) { rep = 'n'; txt = `$\\pi < \\theta < \\pi + \\alpha$ : $Th_1$ s'est bloqué en $\\pi$ (courant nul), $Th_2$ n'est pas encore amorcé. Aucun ne conduit, $u = 0$.`; }
+            else { rep = '2'; txt = `$\\pi + \\alpha < \\theta < 2\\pi$ : $Th_2$ a été amorcé et conduit, $u = v$.`; }
+            return { enonce: `<p>Gradateur sur charge <strong>résistive</strong>, $\\alpha = ${a}°$. À l'instant $\\theta = ${th}°$, quel thyristor conduit ?</p>`,
+                champs: [gChoix('r', rep, [['1', 'Th1 (u = v)'], ['2', 'Th2 (u = v)'], ['n', 'Aucun (u = 0)']], { groupe: 'Réponse' })],
+                correction: `<p>${txt}</p>` };
+        }
+        function gradInductif() {
+            const R = choisir([10, 20, 30, 50]), L = choisir([0.02, 0.05, 0.08, 0.1, 0.2]), f = 50, w = 2 * Math.PI * f, phi = Math.atan(L * w / R) * 180 / Math.PI, a = choisir([20, 30, 45, 60, 90, 120]), V = 230;
+            const cas = phi > a ? '2' : '1', Z = Math.sqrt(R * R + (L * w) ** 2), Imax = V * Math.SQRT2 / Z;
+            return { enonce: `<p>Un gradateur ($V = ${V}$ V, $f = ${f}$ Hz) alimente une charge $R = ${R}$ Ω en série avec $L = ${gradTeX(L)}$ H. L'angle de retard vaut $\\alpha = ${a}°$. Calcule $\\varphi$ (en degrés), dis dans quel cas on se trouve, puis calcule $I_{max}$ du courant en conduction continue.</p>`,
+                champs: [gNum('phi', '$\\varphi$ =', phi, { unite: '°' }), gChoix('c', cas, [['1', 'Cas 1 : φ < α, conduction discontinue'], ['2', 'Cas 2 : φ > α, u = v']], { groupe: 'Cas' }), gNum('im', '$I_{max}$ =', Imax, { unite: 'A' })],
+                correction: `<p>$L\\omega = ${gradTeX(L)} \\times 2\\pi \\times ${f} \\approx ${gradTeX(L * w)}$ Ω, $\\varphi = \\tan^{-1}\\left(\\dfrac{${gradTeX(L * w)}}{${R}}\\right) \\approx ${gradTeX(phi)}°$.</p><p>${cas === '2' ? `$\\varphi > \\alpha$ : <strong class="text-white">cas 2</strong>, les thyristors conduisent tour à tour et $u = v$.` : `$\\varphi < \\alpha$ : <strong class="text-white">cas 1</strong>, le courant s'annule avant chaque amorçage (conduction discontinue).`}</p><p>$I_{max} = \\dfrac{V\\sqrt2}{\\sqrt{R^2 + (L\\omega)^2}} = \\dfrac{${V}\\sqrt2}{\\sqrt{${R}^2 + ${gradTeX(L * w)}^2}} \\approx ${gradTeX(Imax)}$ A${cas === '1' ? ' (valeur atteinte seulement si on réduit α en dessous de φ)' : ''}.</p>` };
+        }
+        function gradQuiz() {
+            return qcm(...choisir([
+                ['Un gradateur est un convertisseur…', 'aa', [['aa', 'alternatif-alternatif'], ['ac', 'alternatif-continu'], ['ca', 'continu-alternatif']], ''],
+                ['La tension de sortie d\'un gradateur a…', 'f', [['f', 'la même fréquence que l\'entrée, et une valeur efficace plus faible ou égale'], ['d', 'une fréquence double'], ['g', 'une valeur efficace plus grande']], ''],
+                ['Un gradateur monophasé est fait de…', 't', [['t', 'deux thyristors tête-bêche'], ['d', 'quatre diodes en pont'], ['h', 'un seul transistor']], ''],
+                ['Charge résistive, α = 60°. Entre 0 et α…', 'z', [['z', 'aucun thyristor ne conduit : u = 0'], ['1', 'Th1 conduit : u = v'], ['2', 'Th2 conduit : u = v']], 'Th1 attend son impulsion, Th2 est polarisé en inverse.'],
+                ['Sur charge résistive, pourquoi Th1 se bloque-t-il en θ = π ?', 'i', [['i', 'parce que le courant s\'annule'], ['g', 'parce qu\'on lui envoie une impulsion'], ['t', 'parce que Th2 s\'amorce']], ''],
+                ['Pour α = 0, la valeur efficace U vaut…', 'v', [['v', 'V'], ['z', '0'], ['d', 'V/2']], ''],
+                ['Pour α = 90° sur charge résistive, la puissance vaut…', 'm', [['m', 'la moitié de Pmax'], ['q', 'le quart de Pmax'], ['p', 'Pmax']], 'U = V/√2, donc P = U²/R = Pmax/2.'],
+                ['Quand α augmente, la puissance reçue par un radiateur…', 'b', [['b', 'baisse'], ['h', 'augmente'], ['c', 'ne change pas']], ''],
+                ['Sur charge inductive, l\'inductance…', 'r', [['r', 'retarde l\'annulation du courant, donc le blocage des thyristors'], ['a', 'avance le blocage'], ['n', 'ne change rien']], ''],
+                ['Charge R, L : φ vaut…', 't', [['t', 'tan⁻¹(Lω / R)'], ['c', 'cos⁻¹(Lω / R)'], ['r', 'R / (Lω)']], ''],
+                ['Si φ > α sur charge inductive…', 'v', [['v', 'u = v en permanence : le gradateur ne règle plus rien'], ['z', 'u reste nulle'], ['d', 'la conduction est discontinue']], ''],
+                ['Pourquoi est-on sûrement dans le cas φ < α si α > π/2 ?', 'p', [['p', 'parce que φ vaut au plus π/2 (inductance pure)'], ['r', 'parce que R est grand'], ['f', 'parce que la fréquence est fixe']], ''],
+                ['Un gradateur sur inductance sert, par exemple, à…', 'c', [['c', 'compenser (redresser) le facteur de puissance'], ['r', 'redresser une tension'], ['m', 'changer la fréquence']], '']
+            ]));
+        }
+        EXB('phys-gradateur', 'phys-gradateur', 'Physique • 2ème Année', 'Gradateur', 'Gradateur', { id: 'grad', types: { conduction: gradConduction, eff: gradEff, radiateur: gradRadiateur, inductif: gradInductif, quiz: gradQuiz }, libelles: { tout: 'Tout', conduction: 'Qui conduit ?', eff: 'Valeur efficace et puissance', radiateur: 'Radiateur', inductif: 'Charge inductive', quiz: 'Cours' } }, 'sliders-horizontal');
+        RENVOIS['phys-gradateur'] = { conduction: [2, 3], eff: [3], radiateur: [3], inductif: [4], quiz: [1, 2, 3, 4] };
+
+        // ==========================================
         // Physique A2, chapitre 15 : conversion analogique-numérique (CAN)
         // ==========================================
         CHAPITRES["2ème Année"].PHYS.push({ num: "Chapitre n°15", titre: "Conversion analogique-numérique", desc: "Signaux analogique et numérique, échantillonnage et théorème de Shannon, quantification, pas et codage sur n bits, qualité du signal numérisé.", lecon: "phys-can", exo: "phys-can" });
@@ -17937,6 +18107,306 @@
         }
         EXB('phys-can', 'phys-can', 'Physique • 2ème Année', 'Conversion analogique-numérique', 'Conversion analogique-numérique', { id: 'can', types: { shannon: canShannon, pas: canPas, bits: canBits, code: canCode, quiz: canQuiz }, libelles: { tout: 'Tout', shannon: 'Shannon et fe', pas: 'Calculer le pas', bits: 'Combien de bits ?', code: 'Lire un code', quiz: 'Cours' } }, 'binary');
         RENVOIS['phys-can'] = { shannon: [3], pas: [4], bits: [4, 5], code: [4], quiz: [1, 2, 3, 4, 5] };
+
+        // ==========================================
+        // Physique A2, chapitre 16 : conversion numérique-analogique (CNA)
+        // ==========================================
+        CHAPITRES["2ème Année"].PHYS.push({ num: "Chapitre n°16", titre: "Conversion numérique-analogique", desc: "Rôle du CNA, nombre N sur n bits, quantum et étendue de sortie, CNA à résistances pondérées, CNA à réseau R/2R.", lecon: "phys-cna", exo: "phys-cna" });
+        const cnaMasse = (x, y) => PF.L(x, y, x, y + 8) + PF.L(x - 9, y + 8, x + 9, y + 8) + PF.L(x - 5, y + 12, x + 5, y + 12);
+        // ALI inverseur : sommet gauche en (x, y), entrée − en (x, y + 20), entrée + en (x, y + 60), sortie en (x + 70, y + 40)
+        const cnaAli = (x, y) => `<path d="M${x} ${y}L${x} ${y + 80}L${x + 70} ${y + 40}Z" fill="${SVG_FOND}" stroke="${SVG_TRAIT}"/>` + PF.t(x + 9, y + 25, '−', { b: 1, s: 13 }) + PF.t(x + 9, y + 65, '+', { b: 1, s: 13 }) + PF.t(x + 32, y + 44, '∞', { s: 12, c: SVG_DISCRET });
+        function svgCnaSymbole() {
+            let o = `<rect x="150" y="20" width="90" height="70" rx="3"/>` + PF.L(150, 90, 240, 20) + PF.t(170, 44, '#', { s: 16, b: 1, c: SVG_ACCENT }) + `<path d="M210 76q6 -14 12 0" stroke="${CB}"/>`;
+            [34, 48, 62, 76].forEach((y, k) => { o += PF.L(80, y, 150, y) + PF.t(74, y + 4, `a${3 - k}`, { a: 'end', s: 10, c: SVG_ACCENT }); });
+            o += PF.t(40, 60, '[N]', { s: 12, b: 1, c: SVG_ACCENT }) + PF.L(240, 55, 300, 55) + PF.fleche(320, 112, 320, 62, CB) + PF.t(330, 92, 'us', { a: 'start', s: 12, b: 1, c: CB }) + cnaMasse(320, 112);
+            o += PF.t(115, 112, 'nombre binaire', { s: 10, c: SVG_DISCRET }) + PF.t(265, 112, 'tension (ou courant)', { s: 10, c: SVG_DISCRET });
+            return PF.svg(380, 128, o, 'Symbole du CNA : un nombre binaire N en entrée, une tension us en sortie', 380);
+        }
+        function svgCnaPonderees() {
+            let o = '';
+            const rows = [[50, 'a0', '8R'], [95, 'a1', '4R'], [140, 'a2', '2R']];
+            o += PF.L(40, 50, 40, 163);
+            rows.forEach(([y, a, r]) => {
+                o += PF.L(40, y, 60, y) + PF.inter(80, y, 0, a !== 'a1') + PF.t(80, y - 14, `K (${a})`, { s: 9, c: SVG_ACCENT }) + PF.L(100, y, 130, y) + PF.res(150, y, 0) + PF.t(150, y - 10, r, { s: 10, b: 1 }) + PF.L(170, y, 210, y);
+            });
+            o += PF.src(40, 175, 'Vref', false) + cnaMasse(40, 187) + PF.L(210, 50, 210, 140) + PF.L(210, 95, 240, 95) + PF.fleche(214, 95, 236, 95, CR) + PF.t(224, 88, 'i', { s: 11, b: 1, c: CR, i: 1 });
+            o += cnaAli(240, 75) + PF.L(240, 135, 230, 135) + PF.L(230, 135, 230, 172) + cnaMasse(230, 172) + PF.L(222, 95, 222, 30) + PF.L(222, 30, 255, 30) + PF.res(275, 30, 0) + PF.t(275, 20, 'R', { s: 10, b: 1 }) + PF.L(295, 30, 330, 30) + PF.L(330, 30, 330, 115);
+            o += PF.L(310, 115, 360, 115) + PF.fleche(370, 190, 370, 122, CB) + PF.t(378, 160, 'us', { a: 'start', s: 12, b: 1, c: CB }) + PF.L(360, 115, 370, 115) + cnaMasse(370, 190);
+            o += PF.t(120, 215, 'Exemple sur 3 bits : N = 101 (a2 = 1, a1 = 0, a0 = 1)', { s: 10, c: SVG_DISCRET });
+            return PF.svg(410, 225, o, 'CNA à résistances pondérées sur 3 bits : chaque bit commande un interrupteur en série avec 2R, 4R ou 8R, l\'ALI monté en inverseur', 420);
+        }
+        function svgCnaR2R() {
+            let o = '';
+            const jambe = (x, a, bit) => {
+                let s = PF.L(x, 50, x, 60) + PF.res(x, 80, 90) + PF.t(x + 9, 84, '2R', { a: 'start', s: 9, b: 1 }) + PF.L(x, 100, x, 118) + `<circle cx="${x}" cy="120" r="2"/>`;
+                s += `<circle cx="${x - 12}" cy="140" r="2"/><circle cx="${x + 12}" cy="140" r="2"/>` + PF.L(x - 12, 142, x - 12, 165) + PF.L(x + 12, 142, x + 12, 185);
+                s += PF.L(x, 122, bit ? x - 11 : x + 11, 138, SVG_ACCENT) + PF.t(x - 17, 136, '1', { s: 8, c: SVG_DISCRET, a: 'end' }) + PF.t(x + 17, 136, '0', { s: 8, c: SVG_DISCRET, a: 'start' }) + PF.t(x, 210, `${a} = ${bit}`, { s: 10, b: 1, c: SVG_ACCENT });
+                return s;
+            };
+            o += PF.L(40, 50, 100, 50) + PF.L(40, 50, 40, 60) + PF.res(40, 80, 90) + PF.t(31, 84, '2R', { a: 'end', s: 9, b: 1 }) + PF.L(40, 100, 40, 180) + cnaMasse(40, 180);
+            o += jambe(100, 'a0', 1) + PF.L(100, 50, 120, 50) + PF.res(140, 50, 0) + PF.t(140, 40, 'R', { s: 10, b: 1 }) + PF.L(160, 50, 180, 50);
+            o += jambe(180, 'a1', 0) + PF.L(180, 50, 200, 50) + PF.res(220, 50, 0) + PF.t(220, 40, 'R', { s: 10, b: 1 }) + PF.L(240, 50, 260, 50);
+            o += jambe(260, 'a2', 1) + `<circle cx="260" cy="50" r="2.5" fill="${SVG_TRAIT}"/>` + PF.t(260, 40, 'A', { s: 10, b: 1, c: CR });
+            o += PF.L(80, 165, 290, 165) + PF.t(296, 168, 'Vref', { a: 'start', s: 10, b: 1, c: CB }) + PF.L(80, 185, 290, 185) + PF.t(296, 188, 'masse (0 V)', { a: 'start', s: 10, c: SVG_DISCRET });
+            o += PF.L(260, 50, 320, 50) + cnaAli(320, 30) + PF.L(320, 90, 305, 90) + cnaMasse(305, 90) + PF.L(305, 50, 305, 14) + PF.L(305, 14, 335, 14) + PF.res(355, 14, 0) + PF.t(355, 6, 'R', { s: 10, b: 1 }) + PF.L(375, 14, 410, 14) + PF.L(410, 14, 410, 70);
+            o += PF.L(390, 70, 425, 70) + PF.fleche(432, 130, 432, 76, CB) + PF.t(438, 108, 'us', { a: 'start', s: 12, b: 1, c: CB }) + PF.L(425, 70, 432, 70) + cnaMasse(432, 130);
+            return PF.svg(470, 220, o, 'CNA à réseau R/2R sur 3 bits : chaque jambe 2R est reliée à Vref (bit à 1) ou à la masse (bit à 0), le point A attaque l\'ALI inverseur', 470);
+        }
+        LECONS["phys-cna"] = {
+            badge: "Physique • 2ème Année", titre: "Conversion numérique-analogique",
+            sections: () => [
+                { titre: "1. Le convertisseur numérique-analogique", icone: "cpu", contenu: [
+                    H.p(R`Le <strong>CNA</strong> fait le chemin inverse du CAN (chapitre 15) : il reçoit un <strong>nombre binaire</strong> $N$ et le change en une <strong>grandeur électrique</strong>, une tension ou un courant, <strong>proportionnelle à $N$</strong>. C'est lui qui permet à un calculateur de piloter un actionneur, ou à un lecteur audio de rendre un son.`),
+                    H.figure(svgCnaSymbole(), "Le # rappelle le numérique (entrée), la petite vague l'analogique (sortie).")
+                ].join('') },
+                { titre: "2. Caractéristiques : N, quantum, étendue", icone: "sigma", contenu: [
+                    H.p(R`Sur $n$ bits, le nombre d'entrée s'écrit avec les bits $a_{n-1}, \dots, a_1, a_0$, chacun valant 0 ou 1 ($a_{n-1}$ est le bit de poids fort, $a_0$ celui de poids faible) :`),
+                    H.formule(R`N = a_{n-1}\,2^{n-1} + a_{n-2}\,2^{n-2} + \dots + a_1\,2^1 + a_0\,2^0 \qquad N_{max} = 2^n - 1`),
+                    H.p(R`Quand la sortie est une tension, elle augmente d'un même petit saut $q$ chaque fois que $N$ augmente de 1 :`),
+                    H.formule(R`u_s = N \times q + u_{s\,min} \qquad q = \frac{u_{s\,max} - u_{s\,min}}{2^n - 1}`),
+                    H.p(R`$q$ est le <strong>quantum</strong> (ou résolution analogique), en volts, et $u_{s\,max} - u_{s\,min}$ l'<strong>étendue</strong> de la tension de sortie. Souvent $u_{s\,min} = 0$ V, et alors $u_s = N \times q$.`),
+                    H.note(R`On divise par $2^n - 1$, pas par $2^n$ : entre $N = 0$ et $N_{max} = 2^n - 1$, il y a $2^n - 1$ sauts. Exemple : 8 bits, de 0 à 5 V : $q = 5 / 255 \approx 19{,}6$ mV.`),
+                    H.p(R`Un CNA est d'autant plus performant que son <strong>quantum est petit</strong> et que sa <strong>durée de conversion est courte</strong> ; son étendue de sortie compte aussi.`)
+                ].join('') },
+                { titre: "3. Le CNA à résistances pondérées", icone: "git-branch", contenu: [
+                    H.figure(svgCnaPonderees(), "Le bit de poids fort passe par la plus petite résistance (2R), celui de poids faible par la plus grande (2ⁿR)."),
+                    H.liste([
+                        R`Chaque interrupteur électronique (un transistor) $K_i$ est <strong>fermé quand $a_i = 1$</strong> et ouvert quand $a_i = 0$.`,
+                        R`L'ALI, idéal et en régime linéaire, impose $\varepsilon = 0$ : l'entrée − est à 0 V (masse virtuelle). Chaque branche fermée envoie donc un courant $V_{ref}$ divisé par sa résistance.`
+                    ]),
+                    H.p(R`Loi des nœuds à l'entrée − : les courants des branches fermées s'ajoutent.`),
+                    H.formule(R`i = a_{n-1}\,\frac{V_{ref}}{2R} + a_{n-2}\,\frac{V_{ref}}{4R} + \dots + a_0\,\frac{V_{ref}}{2^n R}`),
+                    H.formule(R`i = \frac{V_{ref}}{2^n R}\left(2^{n-1} a_{n-1} + \dots + 2 a_1 + a_0\right) = \frac{V_{ref}}{2^n R}\,N`),
+                    H.p(R`Ce courant traverse la résistance de contre-réaction $R$ : $u_s = -R\,i$, d'où`),
+                    H.formule(R`u_s = -\frac{V_{ref}}{2^n}\,N \qquad q = -\frac{V_{ref}}{2^n} \qquad \text{sortie entre } 0 \text{ et (presque) } -V_{ref}`),
+                    H.note(R`<strong>Inconvénient</strong> : il faut des résistances très différentes (de $2R$ à $2^n R$) dès que le nombre de bits augmente. Sur 12 bits, la plus grande vaut $4\,096\,R$ : difficile d'avoir des valeurs aussi précises.`)
+                ].join('') },
+                { titre: "4. Le CNA à réseau R/2R", icone: "network", contenu: [
+                    H.figure(svgCnaR2R(), "Chaque jambe 2R est reliée à Vref si le bit vaut 1, à la masse s'il vaut 0. Ici N = 101."),
+                    H.p(R`On étudie un interrupteur à la fois. Si seul le bit de poids fort est à 1, le réseau vu du point A se ramène (théorème de Thévenin) à un générateur de f.é.m. $V_{ref}/2$ en série avec $R$. Le courant vers la masse virtuelle vaut $i = \dfrac{V_{ref}}{2R}$, donc $u_s = -R\,i = -\dfrac{V_{ref}}{2}$.`),
+                    H.p(R`Chaque bit de poids plus faible apporte deux fois moins que le précédent. Le <strong>théorème de superposition</strong> additionne les contributions :`),
+                    H.formule(R`u_s = -R\left(\frac{V_{ref}}{2^n R}\,2^{n-1} a_{n-1} + \dots + \frac{V_{ref}}{2^n R}\,2^1 a_1 + \frac{V_{ref}}{2^n R}\,2^0 a_0\right) = -\frac{V_{ref}}{2^n}\,N`),
+                    H.p(R`C'est la <strong>même relation</strong> que pour les résistances pondérées.`),
+                    H.note(R`<strong>Avantage</strong> : il faut plus de résistances, mais elles n'ont que <strong>deux valeurs, R et 2R</strong>, faciles à fabriquer précisément, quel que soit le nombre de bits.`),
+                    H.tableau(["", "Résistances pondérées", "Réseau R/2R"], [["Relation", "$u_s = -V_{ref} N / 2^n$", "$u_s = -V_{ref} N / 2^n$"], ["Résistances", "$n$ valeurs, de $2R$ à $2^n R$", "2 valeurs : $R$ et $2R$"], ["Limite", "valeurs trop éloignées si $n$ est grand", "plus de composants"]])
+                ].join('') }
+            ]
+        };
+        const cnaFr = (x) => centiemeFR(x), cnaTeX = (x) => centiemeFR(x).replace(',', '{,}');
+        const cnaBin = (N, n) => N.toString(2).padStart(n, '0');
+        const cnaAff = (c) => c.length === 8 ? c.slice(0, 4) + '&nbsp;' + c.slice(4) : c;
+        const cnaDev = (c) => c.split('').map((b, i) => `${b}\\times 2^{${c.length - 1 - i}}`).join(' + ');
+        function cnaCode() {
+            const n = choisir([4, 8]), N = gInt(1, 2 ** n - 1), q = choisir([0.01, 0.02, 0.04, 0.05, 0.1]), c = cnaBin(N, n);
+            return { enonce: `<p>Un CNA de ${n} bits a un quantum $q = ${q * 1000}$ mV et $u_{s\\,min} = 0$ V. On lui envoie le mot binaire <strong class="font-mono">${cnaAff(c)}</strong>. Quel est le nombre $N$, et la tension de sortie ?</p>`,
+                champs: [gNum('N', '$N$ =', N), gNum('u', '$u_s$ =', N * q, { unite: 'V' })],
+                correction: `<p>$N = ${cnaDev(c)} = ${N}$.</p><p>$u_s = N \\times q = ${N} \\times ${cnaTeX(q)} = ${cnaTeX(N * q)}$ V.</p>` };
+        }
+        function cnaQuantum() {
+            const n = choisir([4, 6, 8, 10]), [umin, umax] = choisir([[0, 5], [0, 10], [0, 3.3], [-5, 5], [-10, 10]]), Nmax = 2 ** n - 1, q = (umax - umin) / Nmax;
+            const N = gInt(1, Nmax - 1), us = N * q + umin;
+            return { enonce: `<p>Un CNA de <strong>${n} bits</strong> délivre une tension de sortie comprise entre ${cnaFr(umin)} V et ${cnaFr(umax)} V. Calcule $N_{max}$, le quantum $q$, puis la tension de sortie pour $N = ${N}$.</p>`,
+                champs: [gNum('nm', '$N_{max}$ =', Nmax), gNum('q', '$q$ =', q * 1000, { unite: 'mV' }), gNum('u', '$u_s$ =', us, { unite: 'V' })],
+                correction: `<p>$N_{max} = 2^{${n}} - 1 = ${Nmax}$.</p><p>$q = \\dfrac{u_{s\\,max} - u_{s\\,min}}{2^n - 1} = \\dfrac{${cnaTeX(umax)} - (${cnaTeX(umin)})}{${Nmax}} \\approx ${cnaTeX(q * 1000)}$ mV.</p><p>$u_s = N q + u_{s\\,min} = ${N} \\times ${(q).toPrecision(4).replace('.', '{,}')} + (${cnaTeX(umin)}) \\approx ${cnaTeX(us)}$ V.</p>` };
+        }
+        function cnaPond() {
+            const n = 4, R = choisir([1, 2, 5, 10]), Vref = choisir([5, 8, 10, 12]), k = gInt(0, 3), N = gInt(1, 15), c = cnaBin(N, n), us = -Vref * N / 16;
+            return { enonce: `<p>CNA à résistances pondérées de 4 bits, avec $R = ${R}$ kΩ (contre-réaction) et $V_{ref} = ${Vref}$ V. Quelle résistance est en série avec l'interrupteur du bit $a_${k}$ ? Quelle tension de sortie pour le mot <strong class="font-mono">${c}</strong> ?</p>`,
+                champs: [gNum('r', `Résistance de $a_${k}$ =`, 2 ** (n - k) * R, { unite: 'kΩ' }), gNum('u', '$u_s$ =', us, { unite: 'V' })],
+                correction: `<p>Le bit $a_k$ passe par $2^{n-k} R$ : $a_3 \\to 2R$, $a_2 \\to 4R$, $a_1 \\to 8R$, $a_0 \\to 16R$. Ici $2^{${n - k}} \\times ${R} = ${2 ** (n - k) * R}$ kΩ.</p><p>$N = ${cnaDev(c)} = ${N}$, puis $u_s = -\\dfrac{V_{ref}}{2^n} N = -\\dfrac{${Vref}}{16} \\times ${N} = ${cnaTeX(us)}$ V.</p>` };
+        }
+        function cnaR2R() {
+            const n = choisir([4, 8]), Vref = choisir([5, 10, 2.56, 10.24]), N = gInt(1, 2 ** n - 1), c = cnaBin(N, n), q = Vref / 2 ** n, us = -q * N;
+            if (Math.random() < 0.4) {
+                return { enonce: `<p>CNA R/2R de ${n} bits, $V_{ref} = ${cnaTeX(Vref)}$ V. Seul le bit de poids fort est à 1. Que vaut $u_s$ ? Et si seul le bit de poids faible est à 1 ?</p>`,
+                    champs: [gNum('f', '$u_s$ (poids fort) =', -Vref / 2, { unite: 'V' }), gNum('p', '$u_s$ (poids faible) =', -q * 1000, { unite: 'mV' })],
+                    correction: `<p>Poids fort seul : Thévenin donne $V_{ref}/2$ en série avec $R$, donc $u_s = -V_{ref}/2 = ${cnaTeX(-Vref / 2)}$ V (c'est aussi $-V_{ref} \\times 2^{n-1} / 2^n$).</p><p>Poids faible seul : $N = 1$, $u_s = q = -V_{ref}/2^n = -${cnaTeX(Vref)} / ${2 ** n} \\approx ${cnaTeX(-q * 1000)}$ mV.</p>` };
+            }
+            return { enonce: `<p>CNA à réseau R/2R de ${n} bits, $V_{ref} = ${cnaTeX(Vref)}$ V. Calcule la valeur absolue du quantum, puis $u_s$ pour le mot <strong class="font-mono">${cnaAff(c)}</strong>.</p>`,
+                champs: [gNum('q', '$|q|$ =', q * 1000, { unite: 'mV' }), gNum('u', '$u_s$ =', us, { unite: 'V' })],
+                correction: `<p>$|q| = \\dfrac{V_{ref}}{2^n} = \\dfrac{${cnaTeX(Vref)}}{${2 ** n}} = ${cnaTeX(q * 1000)}$ mV.</p><p>$N = ${N}$, $u_s = -\\dfrac{V_{ref}}{2^n} N = -${(q).toPrecision(4).replace('.', '{,}')} \\times ${N} \\approx ${cnaTeX(us)}$ V.</p>` };
+        }
+        function cnaQuiz() {
+            return qcm(...choisir([
+                ['Un CNA transforme…', 'a', [['a', 'un nombre binaire en une tension ou un courant'], ['b', 'une tension en nombre binaire'], ['c', 'un signal alternatif en continu']], 'C\'est l\'inverse du CAN.'],
+                ['Sur 8 bits, la plus grande valeur de N est…', '255', [['255', '255'], ['256', '256'], ['128', '128']], 'Nmax = 2⁸ − 1 = 255.'],
+                ['Le quantum q d\'un CNA, c\'est…', 'q', [['q', 'la variation de la sortie quand N augmente de 1'], ['n', 'le nombre de bits'], ['t', 'la durée de conversion']], ''],
+                ['Un CNA est plus performant si…', 'p', [['p', 'son quantum est petit et sa conversion rapide'], ['g', 'son quantum est grand'], ['l', 'sa conversion est lente']], ''],
+                ['Dans le CNA à résistances pondérées, l\'interrupteur Ki est fermé quand…', '1', [['1', 'ai = 1'], ['0', 'ai = 0'], ['t', 'toujours']], ''],
+                ['Pourquoi l\'entrée − de l\'ALI est-elle à 0 V ?', 'e', [['e', 'ALI idéal en régime linéaire : ε = 0 et l\'entrée + est à la masse'], ['r', 'les résistances sont nulles'], ['v', 'Vref vaut 0']], ''],
+                ['Quel est le principal inconvénient du CNA à résistances pondérées ?', 'r', [['r', 'il faut des résistances de valeurs très différentes quand n augmente'], ['l', 'il est trop lent'], ['s', 'il ne donne que des tensions positives']], ''],
+                ['Le réseau R/2R utilise…', '2', [['2', 'seulement deux valeurs de résistance, R et 2R'], ['n', 'n valeurs de résistance'], ['1', 'une seule résistance']], ''],
+                ['Pour un CNA R/2R, si seul le bit de poids fort est à 1, us vaut…', 'h', [['h', '−Vref / 2'], ['v', '−Vref'], ['z', '0']], 'Thévenin : Vref/2 en série avec R, puis us = −R × Vref/(2R).'],
+                ['Quel théorème permet d\'additionner l\'effet de chaque bit du réseau R/2R ?', 's', [['s', 'Le théorème de superposition'], ['m', 'Le théorème de Millman'], ['sh', 'Le théorème de Shannon']], ''],
+                ['Dans les deux montages du cours, us s\'écrit…', 'f', [['f', 'us = −(Vref / 2ⁿ) × N'], ['g', 'us = (Vref / N) × 2ⁿ'], ['h', 'us = −Vref × N']], '']
+            ]));
+        }
+        EXB('phys-cna', 'phys-cna', 'Physique • 2ème Année', 'Conversion numérique-analogique', 'Conversion numérique-analogique', { id: 'cna', types: { code: cnaCode, quantum: cnaQuantum, pond: cnaPond, r2r: cnaR2R, quiz: cnaQuiz }, libelles: { tout: 'Tout', code: 'Mot binaire → us', quantum: 'Quantum et étendue', pond: 'Résistances pondérées', r2r: 'Réseau R/2R', quiz: 'Cours' } }, 'binary');
+        RENVOIS['phys-cna'] = { code: [2], quantum: [2], pond: [3], r2r: [4], quiz: [1, 2, 3, 4] };
+
+        // ==========================================
+        // Physique A2, chapitre 17 : transformateur monophasé
+        // ==========================================
+        CHAPITRES["2ème Année"].PHYS.push({ num: "Chapitre n°17", titre: "Transformateur monophasé", desc: "Constitution, élévateur, abaisseur ou d'isolement, transformateur parfait (rapport m, tensions, courants, puissances), transformateur réel (pertes, rendement, essais à vide et en court-circuit), plaque signalétique.", lecon: "phys-transfo", exo: "phys-transfo" });
+        function svgTrfConstitution() {
+            let o = `<rect x="130" y="30" width="200" height="150" rx="4"/><rect x="160" y="60" width="140" height="90" rx="2"/>`;
+            const bob = (x) => { let s = ''; for (let k = 0; k < 7; k++) s += `<path d="M${x - 16} ${70 + k * 10}h32" stroke="${SVG_ACCENT}"/>`; return s + `<rect x="${x - 18}" y="64" width="36" height="72" rx="3" stroke="${SVG_ACCENT}"/>`; };
+            o += bob(145) + bob(315);
+            o += PF.L(127, 70, 70, 70) + PF.L(127, 130, 70, 130) + PF.L(333, 70, 390, 70) + PF.L(333, 130, 390, 130);
+            o += PF.fleche(70, 128, 70, 76, CB) + PF.t(62, 104, 'u1', { a: 'end', s: 11, b: 1, c: CB }) + PF.fleche(390, 128, 390, 76, CB) + PF.t(398, 104, 'u2', { a: 'start', s: 11, b: 1, c: CB });
+            o += PF.fleche(84, 70, 110, 70, CR) + PF.t(96, 63, 'i1', { s: 10, b: 1, c: CR }) + PF.fleche(350, 70, 376, 70, CR) + PF.t(363, 63, 'i2', { s: 10, b: 1, c: CR });
+            o += PF.fleche(200, 45, 260, 45, CV) + PF.t(230, 24, 'flux Φ', { s: 10, b: 1, c: CV }) + PF.fleche(260, 165, 200, 165, CV);
+            o += PF.t(145, 200, 'Primaire : N1 spires', { s: 10 }) + PF.t(315, 200, 'Secondaire : N2 spires', { s: 10 }) + PF.t(230, 108, 'circuit magnétique', { s: 9, c: SVG_DISCRET }) + PF.t(230, 120, '(tôles isolées)', { s: 9, c: SVG_DISCRET });
+            o += PF.t(70, 160, 'récepteur', { s: 9, c: SVG_DISCRET }) + PF.t(390, 160, 'générateur', { s: 9, c: SVG_DISCRET });
+            return PF.svg(460, 210, o, 'Transformateur : deux bobines autour d\'un circuit magnétique fermé qui canalise le flux', 460);
+        }
+        function svgTrfSymboles() {
+            let o = PF.L(20, 30, 50, 30) + PF.L(20, 80, 50, 80) + PF.L(50, 30, 62, 55) + PF.L(50, 80, 62, 55) + `<circle cx="80" cy="55" r="20"/><circle cx="104" cy="55" r="20"/>` + PF.L(122, 55, 134, 30) + PF.L(122, 55, 134, 80) + PF.L(134, 30, 164, 30) + PF.L(134, 80, 164, 80);
+            const spires = (x, sens) => { let s = `M${x} 25`; for (let k = 0; k < 4; k++) s += `a7 7 0 0 ${sens} 0 14`; return `<path d="${s}"/>`; };
+            o += PF.L(220, 25, 250, 25) + PF.L(220, 81, 250, 81) + spires(250, 1) + PF.L(270, 22, 270, 86) + PF.L(276, 22, 276, 86) + spires(296, 0) + PF.L(296, 25, 326, 25) + PF.L(296, 81, 326, 81);
+            return PF.svg(340, 100, o, 'Deux symboles du transformateur : deux cercles entrelacés, ou deux bobines séparées par deux traits', 340);
+        }
+        function svgTrfBilan(reel) {
+            let o = '';
+            const boite = (x, txt) => `<rect x="${x}" y="30" width="96" height="40" rx="5"/>` + PF.t(x + 48, 54, txt, { s: 11, b: 1 });
+            if (!reel) {
+                o += PF.fleche(10, 50, 100, 50) + boite(100, 'Primaire') + PF.fleche(196, 50, 290, 50) + boite(290, 'Secondaire') + PF.fleche(386, 50, 470, 50);
+                o += PF.t(55, 40, 'électrique', { s: 9, c: SVG_DISCRET }) + PF.t(55, 86, 'P1 = U1·I1·cos φ1', { s: 10, c: SVG_ACCENT }) + PF.t(243, 40, 'magnétique', { s: 9, c: SVG_DISCRET }) + PF.t(428, 40, 'électrique', { s: 9, c: SVG_DISCRET }) + PF.t(428, 86, 'P2 = U2·I2·cos φ2', { s: 10, c: SVG_ACCENT });
+                o += PF.t(243, 110, 'Aucune perte : P2 = P1, rendement 1', { s: 11, b: 1, c: CV });
+                return PF.svg(480, 120, o, 'Bilan de puissances du transformateur parfait : tout ce qui entre au primaire ressort au secondaire', 480);
+            }
+            o += PF.fleche(6, 50, 70, 50) + boite(70, 'Primaire') + PF.fleche(166, 50, 200, 50) + `<rect x="200" y="30" width="96" height="40" rx="5"/>` + PF.t(248, 47, 'Circuit', { s: 11, b: 1 }) + PF.t(248, 61, 'magnétique', { s: 11, b: 1 }) + PF.fleche(296, 50, 330, 50) + boite(330, 'Secondaire') + PF.fleche(426, 50, 486, 50);
+            o += PF.t(38, 40, 'absorbée', { s: 9, c: SVG_DISCRET }) + PF.t(456, 40, 'utile', { s: 9, c: SVG_DISCRET }) + PF.t(6, 18, 'P1 = U1·I1·cos φ1', { s: 10, c: SVG_ACCENT, a: 'start' }) + PF.t(486, 18, 'P2 = U2·I2·cos φ2', { s: 10, c: SVG_ACCENT, a: 'end' });
+            [[118, 'PJ1 : Joule', 'primaire'], [248, 'Pfer : pertes', 'fer'], [378, 'PJ2 : Joule', 'secondaire']].forEach(([x, a, b]) => { o += PF.fleche(x, 70, x, 104, CR) + PF.t(x, 118, a, { s: 10, c: CR, b: 1 }) + PF.t(x, 131, b, { s: 9, c: CR }); });
+            return PF.svg(492, 140, o, 'Bilan de puissances du transformateur réel : pertes Joule au primaire et au secondaire, pertes fer dans le circuit magnétique', 492);
+        }
+        function svgTrfEssai(type) {
+            const symb = `<circle cx="215" cy="70" r="16"/><circle cx="235" cy="70" r="16"/>` + PF.L(150, 30, 190, 30) + PF.L(190, 30, 202, 62) + PF.L(150, 110, 190, 110) + PF.L(190, 110, 202, 78) + PF.L(248, 62, 260, 30) + PF.L(248, 78, 260, 110) + PF.L(260, 30, 330, 30) + PF.L(260, 110, 330, 110);
+            let o = `<circle cx="40" cy="30" r="11"/>` + PF.t(40, 34, 'W', { s: 10, b: 1 }) + PF.L(10, 30, 29, 30) + PF.L(51, 30, 150, 30) + PF.L(10, 110, 150, 110) + symb;
+            const lab = { vide: ['P10', 'U1n', 'I2 = 0 (ouvert)'], cc: ['P1cc', 'U1cc réduite', 'U2 = 0 (court-circuit)'], charge: ['P1', 'U1n', 'charge nominale'] }[type];
+            o += PF.t(40, 14, lab[0], { s: 11, b: 1, c: SVG_ACCENT }) + PF.fleche(110, 106, 110, 36, CB) + PF.t(104, 74, lab[1], { a: 'end', s: 10, b: 1, c: CB }) + PF.fleche(80, 30, 100, 30, CR) + PF.t(90, 24, type === 'vide' ? 'i10' : 'i1n', { s: 9, c: CR });
+            if (type === 'cc') o += PF.L(330, 30, 330, 110);
+            if (type === 'charge') o += PF.L(330, 30, 330, 52) + `<rect x="322" y="52" width="16" height="36"/>` + PF.L(330, 88, 330, 110);
+            o += PF.t(300, 132, lab[2], { s: 10, c: SVG_DISCRET });
+            return PF.svg(350, 140, o, type === 'vide' ? 'Essai à vide : wattmètre au primaire, secondaire ouvert' : type === 'cc' ? 'Essai en court-circuit : secondaire court-circuité, tension primaire réduite' : 'Essai en charge : charge nominale au secondaire', 350);
+        }
+        LECONS["phys-transfo"] = {
+            badge: "Physique • 2ème Année", titre: "Transformateur monophasé",
+            sections: () => [
+                { titre: "1. Rôle et constitution", icone: "zap", contenu: [
+                    H.p(R`Un transformateur est une machine <strong>statique</strong> (rien ne tourne) qui change une tension <strong>alternative sinusoïdale</strong> en une autre tension sinusoïdale de <strong>même fréquence</strong>, mais de valeur efficace en général différente. Il <strong>ne fonctionne pas en continu</strong>.`),
+                    H.p(R`Il est fait d'un <strong>circuit magnétique fermé</strong> autour duquel sont enroulées deux bobines : le <strong>primaire</strong> ($N_1$ spires, côté source, en convention récepteur) et le <strong>secondaire</strong> ($N_2$ spires, côté charge, en convention générateur). Les deux bobines <strong>ne sont pas reliées électriquement</strong> : seul le flux magnétique passe de l'une à l'autre.`),
+                    H.figure(svgTrfConstitution(), "Le circuit magnétique canalise le flux. Il est fait de tôles isolées les unes des autres pour réduire les pertes."),
+                    H.figure(svgTrfSymboles(), "Les deux symboles du transformateur dans un schéma électrique.")
+                ].join('') },
+                { titre: "2. Élévateur, abaisseur, d'isolement", icone: "arrow-up-down", contenu: [
+                    H.tableau(["Comparaison des valeurs efficaces", "Type", "Exemple d'utilisation"], [
+                        ["$U_1 < U_2$", "<strong>élévateur</strong> de tension", "sortie des centrales : une tension élevée limite les pertes pendant le transport"],
+                        ["$U_1 > U_2$", "<strong>abaisseur</strong> de tension", "adaptateurs secteur (fiche + petit transformateur + redressement)"],
+                        ["$U_1 = U_2$", "transformateur d'<strong>isolement</strong>", "un défaut au secondaire ne perturbe pas le primaire"]
+                    ]),
+                    H.note(R`Dans les trois cas, il y a une <strong>isolation galvanique</strong> entre primaire et secondaire. Conséquence : un défaut au secondaire n'est <strong>pas détecté</strong> par un dispositif différentiel placé en amont du primaire.`)
+                ].join('') },
+                { titre: "3. Le transformateur parfait", icone: "repeat", contenu: [
+                    H.p(R`Un transformateur <strong>parfait</strong> (ou idéal) n'a <strong>aucune perte</strong> : il change seulement les valeurs efficaces des tensions et des courants.`),
+                    H.p(R`<strong>Principe</strong> (loi de Faraday) : la tension sinusoïdale du primaire crée un courant, donc un champ magnétique variable de même fréquence. Le circuit magnétique le canalise jusqu'au secondaire, où la variation de flux fait apparaître une f.é.m. :`),
+                    H.formule(R`e = -\frac{d\varphi}{dt}`),
+                    H.p(R`<strong>Rapport de transformation</strong> :`),
+                    H.formule(R`m = \frac{N_2}{N_1} \qquad \frac{\underline{u_2}}{\underline{u_1}} = -m \qquad \frac{\underline{i_2}}{\underline{i_1}} = -\frac{1}{m}`),
+                    H.p(R`Le signe − veut dire que $u_2$ et $u_1$ sont <strong>déphasées de π</strong>, de même pour $i_2$ et $i_1$. En valeurs efficaces :`),
+                    H.formule(R`U_2 = m\,U_1 \qquad I_2 = \frac{I_1}{m} \quad (\text{soit } I_1 = m\,I_2)`),
+                    H.note(R`Retenir : si la tension est multipliée par $m$, le courant est divisé par $m$. Un abaisseur ($m < 1$) donne moins de volts mais plus d'ampères au secondaire.`),
+                    H.p(R`<strong>Puissances</strong> : $U_2 I_2 = m U_1 \times \dfrac{I_1}{m} = U_1 I_1$, donc $S_1 = S_2$. Le déphasage étant conservé, on a aussi $P_1 = P_2$ et $Q_1 = Q_2$ : le rendement $\eta = P_2 / P_1$ vaut <strong>1</strong>.`),
+                    H.figure(svgTrfBilan(false), "Transformateur parfait : la puissance passe du primaire au secondaire par le circuit magnétique, sans perte.")
+                ].join('') },
+                { titre: "4. Le transformateur réel : pertes et rendement", icone: "flame", contenu: [
+                    H.liste([
+                        R`<strong>Pertes Joule</strong> (ou pertes cuivre) : dans les fils des bobinages, $P_{J1}$ au primaire et $P_{J2}$ au secondaire.`,
+                        R`<strong>Pertes fer</strong> $P_{fer}$ : dans le circuit magnétique (le flux au secondaire est un peu plus faible qu'au primaire). On les limite avec un <strong>noyau feuilleté</strong>.`
+                    ]),
+                    H.p(R`La puissance utile est donc plus petite que la puissance absorbée : le rendement est <strong>inférieur à 1</strong>, et les relations $U_2 = m U_1$ et $I_1 = m I_2$ ne sont plus exactes en général.`),
+                    H.figure(svgTrfBilan(true), "Transformateur réel : trois pertes entre l'entrée et la sortie."),
+                    H.formule(R`P_1 = P_{J1} + P_{J2} + P_{fer} + P_2 \qquad P_J = P_{J1} + P_{J2}`),
+                    H.formule(R`\eta = \frac{P_2}{P_1} = \frac{P_2}{P_2 + P_{fer} + P_J} = \frac{P_1 - P_{fer} - P_J}{P_1}`),
+                    H.p(R`Le <strong>rapport de transformation</strong> se mesure <strong>à vide</strong> (aucune charge, $I_2 = 0$) : $m = \dfrac{U_{20}}{U_1} = \dfrac{N_2}{N_1}$.`),
+                    H.p(R`<strong>En charge</strong>, on observe une chute de tension : $U_2 < m U_1$, et $U_2$ baisse quand $I_2$ augmente. Elle vient surtout de la résistance du bobinage secondaire : $\Delta U = r_2 I_2$.`),
+                    H.note(R`Le meilleur rendement est obtenu aux valeurs <strong>nominales</strong> de la plaque signalétique. Les gros transformateurs ont des rendements proches de 100 %.`)
+                ].join('') },
+                { titre: "5. Mesurer le rendement : les trois essais", icone: "gauge", contenu: [
+                    H.p(R`<strong>Méthode directe</strong> : deux wattmètres mesurent $P_1$ et $P_2$, et $\eta = P_2 / P_1$. <strong>Méthode des pertes</strong> : deux essais mesurent séparément les pertes fer et les pertes Joule.`),
+                    H.figure(svgTrfEssai('vide'), "Essai à vide, sous la tension nominale."),
+                    H.p(R`<strong>Essai à vide</strong> ($U_1 = U_{1n}$, secondaire ouvert) : $I_2 = 0$, donc $P_2 = 0$ et $P_{J2} = 0$. Le courant à vide $I_{10}$ est très faible, donc $P_{J10}$ est négligeable : $\boxed{P_{10} = P_{fer}}$. Les pertes fer dépendent de $U_1$ et de $f$, qui sont les mêmes à vide et en charge : on fait donc cet essai à la tension nominale.`),
+                    H.figure(svgTrfEssai('cc'), "Essai en court-circuit, sous tension très réduite."),
+                    H.p(R`<strong>Essai en court-circuit</strong> (secondaire en court-circuit, $I_2 = I_{2n}$) : $U_2 = 0$, donc $P_2 = 0$. Pour obtenir le courant nominal, la tension $U_{1cc}$ est très faible, donc les pertes fer sont négligeables : $\boxed{P_{1cc} = P_J}$.`),
+                    H.figure(svgTrfEssai('charge'), "Essai en charge, aux valeurs nominales."),
+                    H.p(R`<strong>Essai en charge</strong> (conditions nominales) : les pertes valent celles des deux essais, on mesure $P_1$ et :`),
+                    H.formule(R`\eta = \frac{P_2}{P_1} = \frac{P_1 - P_{10} - P_{1cc}}{P_1}`),
+                    H.note(R`En régime nominal, on peut considérer que $m = \dfrac{I_{1N}}{I_{2N}}$.`)
+                ].join('') },
+                { titre: "6. La plaque signalétique", icone: "clipboard-list", contenu: [
+                    H.liste([
+                        R`la <strong>fréquence</strong> $f$ (Hz) ;`,
+                        R`la <strong>tension primaire nominale</strong> $U_{1n}$ ;`,
+                        R`la <strong>tension secondaire à vide</strong> $U_{20}$ (avec $I_2 = 0$) ;`,
+                        R`la <strong>puissance apparente nominale</strong> $S_n = U_{1n} I_{1n} = U_{20} I_{2n}$ (en VA).`
+                    ]),
+                    H.p(R`On en tire les courants nominaux : $I_{1n} = \dfrac{S_n}{U_{1n}}$ et $I_{2n} = \dfrac{S_n}{U_{20}}$, avec $I_{1n} \approx m\,I_{2n}$.`),
+                    H.note(R`Exemple : 230 V / 24 V, 50 Hz, 480 VA. $I_{1n} = 480 / 230 \approx 2{,}09$ A, $I_{2n} = 480 / 24 = 20$ A, $m = 24 / 230 \approx 0{,}104$.`)
+                ].join('') }
+            ]
+        };
+        const trfFr = (x) => centiemeFR(x), trfTeX = (x) => centiemeFR(x).replace(',', '{,}');
+        function trfRapport() {
+            const N1 = choisir([200, 400, 500, 800, 1000, 1200]), m = choisir([0.05, 0.1, 0.2, 0.25, 0.5, 1, 1.5, 2, 4]), N2 = N1 * m, U1 = choisir([230, 400, 120]), U2 = m * U1;
+            const type = m > 1 ? 'e' : m < 1 ? 'a' : 'i';
+            return { enonce: `<p>Un transformateur parfait a $N_1 = ${N1}$ spires au primaire et $N_2 = ${N2}$ spires au secondaire. Il est alimenté sous $U_1 = ${U1}$ V. Calcule $m$ et $U_2$. De quel type de transformateur s'agit-il ?</p>`,
+                champs: [gNum('m', '$m$ =', m), gNum('u', '$U_2$ =', U2, { unite: 'V' }), gChoix('t', type, [['e', 'Élévateur'], ['a', 'Abaisseur'], ['i', 'D\'isolement']], { groupe: 'Type' })],
+                correction: `<p>$m = \\dfrac{N_2}{N_1} = \\dfrac{${N2}}{${N1}} = ${trfTeX(m)}$ ; $U_2 = m\\,U_1 = ${trfTeX(m)} \\times ${U1} = ${trfTeX(U2)}$ V.</p><p>${type === 'e' ? '$U_2 > U_1$ : <strong class="text-white">élévateur</strong>.' : type === 'a' ? '$U_2 < U_1$ : <strong class="text-white">abaisseur</strong>.' : '$U_2 = U_1$ : transformateur <strong class="text-white">d\'isolement</strong>.'}</p>` };
+        }
+        function trfCourants() {
+            const U1 = 230, U2 = choisir([6, 12, 24, 48, 115]), I2 = choisir([0.5, 1, 2, 2.5, 4, 5, 10]), m = U2 / U1, I1 = m * I2, S = U2 * I2;
+            return { enonce: `<p>Un transformateur parfait abaisse la tension de ${U1} V à ${U2} V. Le secondaire débite $I_2 = ${trfTeX(I2)}$ A. Calcule l'intensité efficace au primaire, puis la puissance apparente.</p>`,
+                champs: [gNum('i', '$I_1$ =', I1 * 1000, { unite: 'mA' }), gNum('s', '$S$ =', S, { unite: 'VA' })],
+                correction: `<p>$m = U_2 / U_1 = ${U2} / ${U1}$, et $I_1 = m\\,I_2 = \\dfrac{${U2} \\times ${trfTeX(I2)}}{${U1}} \\approx ${trfTeX(I1)}$ A, soit $${trfTeX(I1 * 1000)}$ mA.</p><p>$S_1 = S_2 = U_2 I_2 = ${U2} \\times ${trfTeX(I2)} = ${trfTeX(S)}$ VA (et on retrouve bien $U_1 I_1$). Le courant est plus faible du côté où la tension est la plus haute.</p>` };
+        }
+        function trfPlaque() {
+            const Sn = choisir([100, 250, 480, 630, 1000, 2500]), U1n = choisir([230, 400]), U20 = choisir([12, 24, 48, 115]);
+            return { enonce: `<p>Plaque signalétique : ${U1n} V / ${U20} V, 50 Hz, ${Sn} VA. Calcule les intensités nominales au primaire et au secondaire, et le rapport de transformation.</p>`,
+                champs: [gNum('i1', '$I_{1n}$ =', Sn / U1n, { unite: 'A' }), gNum('i2', '$I_{2n}$ =', Sn / U20, { unite: 'A' }), gNum('m', '$m$ =', U20 / U1n)],
+                correction: `<p>$I_{1n} = \\dfrac{S_n}{U_{1n}} = \\dfrac{${Sn}}{${U1n}} \\approx ${trfTeX(Sn / U1n)}$ A ; $I_{2n} = \\dfrac{S_n}{U_{20}} = \\dfrac{${Sn}}{${U20}} \\approx ${trfTeX(Sn / U20)}$ A.</p><p>$m = \\dfrac{U_{20}}{U_{1n}} = \\dfrac{${U20}}{${U1n}} \\approx ${trfTeX(U20 / U1n)}$ (on vérifie $I_{1n} \\approx m\\,I_{2n}$).</p>` };
+        }
+        function trfRendement() {
+            if (Math.random() < 0.5) {
+                const P1 = choisir([500, 800, 1000, 1500, 2000, 3000]), P10 = Math.round(P1 * gInt(2, 5) / 100), P1cc = Math.round(P1 * gInt(2, 6) / 100), P2 = P1 - P10 - P1cc, eta = P2 / P1 * 100;
+                return { enonce: `<p>Essais d'un transformateur : à vide sous tension nominale, $P_{10} = ${P10}$ W ; en court-circuit au courant nominal, $P_{1cc} = ${P1cc}$ W ; en charge nominale, $P_1 = ${P1}$ W. Calcule la puissance utile et le rendement.</p>`,
+                    champs: [gNum('p', '$P_2$ =', P2, { unite: 'W' }), gNum('e', '$\\eta$ =', eta, { unite: '%' })],
+                    correction: `<p>À vide, $P_{10} = P_{fer} = ${P10}$ W ; en court-circuit, $P_{1cc} = P_J = ${P1cc}$ W.</p><p>$P_2 = P_1 - P_{10} - P_{1cc} = ${P1} - ${P10} - ${P1cc} = ${P2}$ W, et $\\eta = \\dfrac{P_2}{P_1} = \\dfrac{${P2}}{${P1}} \\approx ${trfTeX(eta)}$ %.</p>` };
+            }
+            const U2 = choisir([24, 48, 115, 230]), I2 = choisir([2, 4, 5, 8, 10]), cos = choisir([0.8, 0.85, 0.9, 1]), Pfer = gInt(10, 40), PJ = gInt(15, 60), P2 = U2 * I2 * cos, P1 = P2 + Pfer + PJ, eta = P2 / P1 * 100;
+            return { enonce: `<p>Le secondaire d'un transformateur fournit $U_2 = ${U2}$ V, $I_2 = ${I2}$ A à une charge de facteur de puissance $${trfTeX(cos)}$. Les pertes fer valent ${Pfer} W et les pertes Joule ${PJ} W. Calcule $P_2$, $P_1$ et le rendement.</p>`,
+                champs: [gNum('p2', '$P_2$ =', P2, { unite: 'W' }), gNum('p1', '$P_1$ =', P1, { unite: 'W' }), gNum('e', '$\\eta$ =', eta, { unite: '%' })],
+                correction: `<p>$P_2 = U_2 I_2 \\cos\\varphi_2 = ${U2} \\times ${I2} \\times ${trfTeX(cos)} = ${trfTeX(P2)}$ W.</p><p>$P_1 = P_2 + P_{fer} + P_J = ${trfTeX(P2)} + ${Pfer} + ${PJ} = ${trfTeX(P1)}$ W ; $\\eta = \\dfrac{P_2}{P_1} \\approx ${trfTeX(eta)}$ %.</p>` };
+        }
+        function trfQuiz() {
+            return qcm(...choisir([
+                ['Un transformateur peut-il fonctionner en courant continu ?', 'n', [['n', 'Non, il lui faut une tension alternative'], ['o', 'Oui, comme en alternatif'], ['p', 'Oui, mais avec un mauvais rendement']], 'Sans variation de flux, pas de f.é.m. au secondaire.'],
+                ['La tension au secondaire a…', 'f', [['f', 'la même fréquence que celle du primaire'], ['d', 'une fréquence double'], ['m', 'une fréquence multipliée par m']], ''],
+                ['Sur quelle loi repose le fonctionnement du transformateur ?', 'f', [['f', 'La loi de Faraday : e = −dφ/dt'], ['o', 'La loi d\'Ohm'], ['n', 'La loi des nœuds']], ''],
+                ['Le primaire et le secondaire sont…', 'i', [['i', 'isolés électriquement, reliés seulement par le flux'], ['r', 'reliés par un fil'], ['s', 'en série']], ''],
+                ['Si U1 > U2, le transformateur est…', 'a', [['a', 'abaisseur'], ['e', 'élévateur'], ['i', 'd\'isolement']], ''],
+                ['Pourquoi élève-t-on la tension en sortie de centrale ?', 'p', [['p', 'Pour limiter les pertes pendant le transport'], ['f', 'Pour augmenter la fréquence'], ['s', 'Pour la sécurité des usagers']], ''],
+                ['Pour un transformateur parfait, si U2 = m U1, alors…', 'i', [['i', 'I2 = I1 / m'], ['m', 'I2 = m I1'], ['e', 'I2 = I1']], 'La puissance apparente se conserve : U1 I1 = U2 I2.'],
+                ['Dans un transformateur parfait, u2 et u1 sont…', 'pi', [['pi', 'déphasées de π'], ['0', 'en phase'], ['90', 'déphasées de π/2']], 'u2/u1 = −m (en complexes).'],
+                ['L\'essai à vide permet de mesurer…', 'f', [['f', 'les pertes fer'], ['j', 'les pertes Joule'], ['u', 'la puissance utile']], 'P10 = Pfer, car I10 est très faible.'],
+                ['L\'essai en court-circuit se fait…', 'r', [['r', 'sous tension primaire très réduite, au courant nominal'], ['n', 'sous tension nominale'], ['s', 'secondaire ouvert']], 'Il mesure les pertes Joule : P1cc = PJ.'],
+                ['On mesure le rapport de transformation…', 'v', [['v', 'à vide : m = U20 / U1'], ['c', 'en court-circuit'], ['ch', 'en charge']], ''],
+                ['Pour limiter les pertes fer, le circuit magnétique est…', 'f', [['f', 'feuilleté (tôles isolées)'], ['m', 'en cuivre massif'], ['p', 'en plastique']], ''],
+                ['En charge, U2 est…', 'p', [['p', 'plus petite que m U1, et baisse quand I2 augmente'], ['g', 'plus grande que m U1'], ['e', 'toujours égale à m U1']], 'Chute de tension ΔU = r2 I2.'],
+                ['Sur la plaque, Sn vaut…', 's', [['s', 'U1n I1n = U20 I2n'], ['p', 'U1n I2n'], ['q', 'P1 − P2']], '']
+            ]));
+        }
+        EXB('phys-transfo', 'phys-transfo', 'Physique • 2ème Année', 'Transformateur monophasé', 'Transformateur monophasé', { id: 'trf', types: { rapport: trfRapport, courants: trfCourants, plaque: trfPlaque, rendement: trfRendement, quiz: trfQuiz }, libelles: { tout: 'Tout', rapport: 'Rapport et type', courants: 'Courants et puissance', plaque: 'Plaque signalétique', rendement: 'Pertes et rendement', quiz: 'Cours' } }, 'zap');
+        RENVOIS['phys-transfo'] = { rapport: [2, 3], courants: [3], plaque: [6], rendement: [4, 5], quiz: [1, 2, 3, 4, 5, 6] };
 
         // ==========================================
         // Éco A2, chapitre 5 : le diagnostic stratégique (question 18)
