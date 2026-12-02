@@ -29,7 +29,7 @@
     const MATIERES = {
         cm: 'Construction mécanique', ce: 'Construction électrique', aii: 'Automatisme et informatique industrielle',
         oi: 'Organisation industrielle', est: 'Étude des systèmes techniques', maths: 'Mathématiques',
-        phys: 'Physique-chimie', eco: 'Économie et gestion'
+        phys: 'Physique-chimie', eco: 'Économie et gestion', ang: 'Anglais'
     };
     const ROLES = { prof: 'Prof', equipe: 'Équipe Studicam' };
     const $ = (id) => document.getElementById(id);

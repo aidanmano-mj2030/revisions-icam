@@ -10,7 +10,9 @@
  *   #/                                   accueil (choix de l'année)
  *   #/a2                                 choix du domaine
  *   #/a2/techniques, #/a2/sciences       liste des matières du domaine
- *   #/a2/ce                              chapitres de la matière
+ *   #/a2/ce                              chapitres de la matière (matière à dossiers, comme
+ *                                        l'anglais : ses dossiers)
+ *   #/a2/ang/dossier/grammar             chapitres d'un dossier d'une matière à dossiers
  *   #/a2/ce/asynchrone/lecon             leçon du chapitre (identifiant de la leçon sans
  *                                        son préfixe : « ce2-asynchrone » donne « asynchrone »)
  *   #/a2/ce/asynchrone/lecon/3           leçon ouverte sur sa partie 3 (renvoi d'une correction)
@@ -105,6 +107,7 @@
         if (!/^[a-z]+$/.test(b)) return null;
         const matiere = b;
         if (n === 2) return { ecran: 'matiere', annee, matiere };
+        if (n === 4 && s[2] === 'dossier') return { ecran: 'matiere', annee, matiere, dossier: s[3] };   // matière à dossiers (anglais)
         const chapitre = s[2];
         if (n === 3 || (n === 4 && s[3] === 'lecon')) return { ecran: 'lecon', annee, matiere, chapitre };
         if (n === 5 && s[3] === 'lecon' && /^[1-9]\d?$/.test(s[4])) return { ecran: 'lecon', annee, matiere, chapitre, partie: Number(s[4]) };
@@ -119,7 +122,7 @@
         switch (r.ecran) {
             case 'annee': return `#/${r.annee}`;
             case 'domaine': return `#/${r.annee}/${r.domaine}`;
-            case 'matiere': return `#/${r.annee}/${r.matiere}`;
+            case 'matiere': return `#/${r.annee}/${r.matiere}` + (r.dossier ? '/dossier/' + seg(r.dossier) : '');
             case 'lecon':
                 if (!r.annee) return `#/lecon/${seg(r.lecon)}`;
                 return chap() + '/lecon' + (r.partie ? '/' + r.partie : '');
@@ -190,6 +193,7 @@
         annee: () => (typeof anneeSelectionnee !== 'undefined' ? anneeSelectionnee : ''),
         categorie: () => (typeof categorieSelectionnee !== 'undefined' ? categorieSelectionnee : ''),
         matiere: () => (typeof matiereSelectionnee !== 'undefined' ? matiereSelectionnee : null),
+        dossier: () => (typeof dossierSelectionne !== 'undefined' ? dossierSelectionne : null),
         exoCourant: () => (typeof exoCourant !== 'undefined' ? exoCourant : null)
     };
     const codeAnnee = (nom) => Object.keys(ANNEES).find(k => ANNEES[k] === nom) || null;
@@ -264,7 +268,9 @@
         const annee = codeAnnee(site.annee());
         if (visible('etape-chapitres-liste')) {
             const m = site.matiere();
-            return annee && m ? { ecran: 'matiere', annee, matiere: m.id.toLowerCase(), nom: m.nom } : null;
+            if (!annee || !m) return null;
+            const d = site.dossier() && (m.dossiers || []).find(x => x.id === site.dossier());
+            return d ? { ecran: 'matiere', annee, matiere: m.id.toLowerCase(), dossier: d.id, nom: m.nom + ' · ' + d.nom } : { ecran: 'matiere', annee, matiere: m.id.toLowerCase(), nom: m.nom };
         }
         if (visible('etape-matieres-liste')) {
             const domaine = Object.keys(DOMAINES).find(d => DOMAINES[d] === site.categorie());
@@ -388,7 +394,7 @@
                 const mt = trouverMatiere(r.matiere);
                 if (!mt) return false;
                 preparer(r.annee, mt.domaine);
-                ouvrirMatiere(mt.m);
+                ouvrirMatiere(mt.m, r.dossier);
                 return true;
             }
             case 'lecon':

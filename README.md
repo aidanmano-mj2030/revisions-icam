@@ -23,7 +23,7 @@ aussi le journal partagé (dossier OneDrive `Revisions ICAM/JOURNAL.md`) avant d
 | `public/progression.js` | Enregistre les exercices réussis, affiche les pastilles |
 | `public/acces-promo.js` | Réserve la 2ème année : les promos de `PROMOS_A1` (adresses `@2031.icam.fr`) ne voient que la 1ère année ; à mettre à jour à chaque rentrée |
 | `public/navigation.js` | Une adresse `#/...` par écran, bouton retour du navigateur, routes ajoutées par d'autres scripts (voir « Adresses des écrans ») |
-| `public/fiches/` | Fiches de révision : une page A4 en PDF par leçon (`<id de la leçon>.pdf`, toutes les leçons sauf l'EST), ouvertes par l'onglet « Fiche de révision » de la leçon. Liste dans `FICHES_REVISION` (`index.html`) : ajouter l'id d'une nouvelle fiche |
+| `public/fiches/` | Fiches de révision : une page A4 en PDF par leçon (`<id de la leçon>.pdf`, toutes les leçons sauf l'EST et le vocabulaire d'anglais), ouvertes par l'onglet « Fiche de révision » de la leçon. Liste dans `FICHES_REVISION` (`index.html`) : ajouter l'id d'une nouvelle fiche |
 | `public/ma-progression.js` | Page « Ma progression » : notes des séries terminées, carnet d'erreurs, résumé en tête de chaque matière |
 | `public/revision-ds.js` | Moteur de l'onglet « Révision DS » de l'A2 : cartes de l'accueil, rubrique « DS passés », examen blanc, QCM, exercices corrigés, formules |
 | `public/revision-ds-2026-11.js` | Contenu de la Révision DS du 14/11/2026 (CE puis OI), rangée dans « DS passés » (voir « Ajouter une Révision DS ») |
@@ -31,6 +31,7 @@ aussi le journal partagé (dossier OneDrive `Revisions ICAM/JOURNAL.md`) avant d
 | `public/revision-ds-2026-11-aii-maths.js` | Contenu de la Révision DS du 28/11/2026 (AII puis maths) : cours d'AII (GEMMA, GRAFCET structuré, asservissement) et de maths (géométrie, fonctions de deux variables), anciens DS, QCM, exercices corrigés, formules |
 | `public/revision-ds-2026-11-eco.js` | Contenu de la Révision de l'évaluation d'éco-gestion du 30/11/2026 (chapitres 3 à 6), rangée dans « DS passés » : cours, QCM, cas pratiques corrigés |
 | `public/revision-ds-2026-12-cm.js` | Contenu de la Révision DS du 05/12/2026 (construction mécanique) : cours d'A2 (cinématique d'un point, inertie, cinétique et dynamique, engrenages), rappels d'A1, anciens DS n°2 de 2022 et 2024 corrigés, exercice de dynamique, formules |
+| `public/anglais.js` | Données d'anglais de 2ème année (mots, traductions, phrases des exercices du cours), partagées par la matière Anglais (dossiers Vocabulary et Grammar : champ `dossiers` de `MATIERES`, champ `dossier` des chapitres) et la Révision DS d'anglais ; chargé sans `defer` avant le script principal |
 | `public/revision-ds-2026-12-ang.js` | Contenu de la Révision DS d'anglais du 05/12/2026 : vocabulaire (equipment, airport chaos, connectivity, industry 4.0, working practices, keywords), grammaire (permettre ; can, could, will be able to ; make or do), exercices du cours repris tels quels, traductions DeepL |
 | `public/revision-ds-2026-a1-phys.js` | Contenu de la Révision DS de physique de 1ère année (chapitres 1 à 4), rangée dans « DS passés » : cours, anciens DS n°2 de 2021, 2023 et 2025 regroupés par type d'exercice, formules |
 | `public/revision-ds-blancs.js` | Les deux DS blancs du 14/11/2026 (sujets et corrigés, fichier généré) |

@@ -193,7 +193,7 @@
         annonces.forEach(a => bandeau.appendChild(carteAnnonce(a, chapitres)));
         liste.before(bandeau);
 
-        const chapitresPage = (CHAPITRES[anneeSelectionnee] && CHAPITRES[anneeSelectionnee][matiere.id]) || [];
+        const chapitresPage = typeof chapitresAffiches !== 'undefined' ? chapitresAffiches : ((CHAPITRES[anneeSelectionnee] && CHAPITRES[anneeSelectionnee][matiere.id]) || []);   // cartes affichées
         marquerChapitres(chapitresPage, new Set(annonces.flatMap(a => a.chapitres || [])));
         icones();
     }

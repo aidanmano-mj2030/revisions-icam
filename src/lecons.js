@@ -103,4 +103,13 @@ export const LIEUX_LECONS = {
   "ce2-asynchrone": ["a2/ce"],
   "ce2-synchrone": ["a2/ce"],
   "ce2-variateurs": ["a2/ce"],
+  "ang2-verbes": ["a2/ang"],
+  "ang2-entreprise": ["a2/ang"],
+  "ang2-lies": ["a2/ang"],
+  "ang2-techno": ["a2/ang"],
+  "ang2-ed": ["a2/ang"],
+  "ang2-advice": ["a2/ang"],
+  "ang2-permettre": ["a2/ang"],
+  "ang2-cancould": ["a2/ang"],
+  "ang2-makedo": ["a2/ang"],
 };
