@@ -70,7 +70,7 @@
         'eco1-typo': ['ety'], 'eco1-stocks': ['est'], 'eco1-seuil': ['esr'], 'eco1-amort': ['eam'], 'eco1-bilan': ['ebi'], 'eco1-resultat': ['ecr'], 'eco1-sig': ['esg'], 'eco2-analyse': ['ean'], 'eco2-financement': ['efi'], 'eco2-travail': ['edw'], 'eco2-contrats': ['ect'], 'eco2-strategie': ['esd'], 'eco2-partenaires': ['ecp'],
         'cm1-statique': ['cst'], 'cm1-torseurs': ['trs'], 'cm1-cotation': ['cot'], 'cm1-vecteurs': ['cvc'], 'cm1-cinematique': ['cci'], 'cm2-inertie': ['iner'], 'cm2-dynamique': ['dyn'], 'est1-af': ['eaf'],
         'est1-dessin': ['edt'], 'est2-assemblage': ['eas'], 'est2-tolerie': ['etl'], 'oi2-gps': ['gps'], 'phys-sli': ['sli'],
-        'ce1-production': ['cep'], 'ce1-schemas': ['ces'], 'ce1-mcc': ['mcc'], 'oi2-mrp': ['mrp'], 'oi2-msp': ['msp'], 'oi2-veille': ['vt'], 'oi1-projet': ['proj'], 'oi1-coupe': ['coupe'], 'oi1-mipmap': ['mip'], 'oi1-contrat': ['contrat'], 'oi1-production': ['prod'], 'ce2-dimensions': ['dim'], 'ce2-triphase': ['tri'], 'ce2-magneto': ['mag'], 'ce2-choix': ['chx'], 'ce2-asynchrone': ['asy'], 'ce2-synchrone': ['syn'], 'ce2-variateurs': ['var'], 'ce2-polaires': ['pol'], 'phys-onduleur': ['ond'], 'ph1-grandeurs': ['pg'], 'ph1-dipoles': ['pdp'], 'ph1-theoremes': ['pth'], 'ph1-sinus': ['psi'], 'ph1-regime': ['prs'], 'ph1-spectre': ['psp'], 'ph1-transmittance': ['ptr'], 'ph1-ali': ['pal'], 'phys-semi': ['psc'], 'phys-redress': ['prd'], 'phys-hacheur': ['pha'], 'phys-gradateur': ['grad'], 'phys-can': ['can'], 'phys-cna': ['cna'], 'phys-transfo': ['trf']
+        'ce1-production': ['cep'], 'ce1-schemas': ['ces'], 'ce1-mcc': ['mcc'], 'oi2-mrp': ['mrp'], 'oi2-msp': ['msp'], 'oi2-veille': ['vt'], 'oi1-projet': ['proj'], 'oi1-coupe': ['coupe'], 'oi1-mipmap': ['mip'], 'oi1-contrat': ['contrat'], 'oi1-production': ['prod'], 'ce2-dimensions': ['dim'], 'ce2-triphase': ['tri'], 'ce2-magneto': ['mag'], 'ce2-choix': ['chx'], 'ce2-asynchrone': ['asy'], 'ce2-synchrone': ['syn'], 'ce2-variateurs': ['var'], 'ce2-polaires': ['pol'], 'phys-onduleur': ['ond'], 'ph1-grandeurs': ['pg'], 'ph1-dipoles': ['pdp'], 'ph1-theoremes': ['pth'], 'ph1-sinus': ['psi'], 'ph1-regime': ['prs'], 'ph1-spectre': ['psp'], 'ph1-transmittance': ['ptr'], 'ph1-ali': ['pal'], 'phys-semi': ['psc'], 'phys-redress': ['prd'], 'phys-hacheur': ['pha'], 'phys-gradateur': ['grad'], 'phys-can': ['can'], 'phys-cna': ['cna'], 'phys-transfo': ['trf'], 'ang2-verbes': ['angi'], 'ang2-entreprise': ['angw'], 'ang2-lies': ['angt'], 'ang2-techno': ['angv'], 'ang2-ed': ['ange'], 'ang2-advice': ['anga'], 'ang2-permettre': ['angp'], 'ang2-cancould': ['angc'], 'ang2-makedo': ['angm']
     };
     const CLES_PS = ['a2/cm/produit-scalaire/exo1', 'a2/cm/produit-scalaire/exo2'];
     const CLES_LIAISONS = ['a1/cm/liaisons/exo'];
@@ -366,7 +366,8 @@
         const liste = $('liste-chapitres');
         if (!liste) return;
         const annee = anneeSelectionnee, mat = matiereSelectionnee;
-        const chapitres = (CHAPITRES[annee] && CHAPITRES[annee][mat.id]) || [];
+        // chapitres des cartes affichées (un seul dossier pour une matière à dossiers)
+        const chapitres = typeof chapitresAffiches !== 'undefined' ? chapitresAffiches : ((CHAPITRES[annee] && CHAPITRES[annee][mat.id]) || []);
         const cartes = [...liste.children];
         if (cartes.length !== chapitres.length) return;
         chapitres.forEach((chap, i) => {
@@ -385,7 +386,7 @@
     function decorerMatieres() {
         if (typeof categorieSelectionnee === 'undefined' || !categorieSelectionnee || typeof MATIERES === 'undefined') return;
         const grille = $('grille-matieres');
-        const matieres = MATIERES[categorieSelectionnee] || [];
+        const matieres = (MATIERES[categorieSelectionnee] || []).filter(m => !m.annees || m.annees.includes(anneeSelectionnee));   // même liste que la grille
         if (!grille || grille.children.length !== matieres.length) return;
         const annee = anneeSelectionnee;
         matieres.forEach((m, i) => {

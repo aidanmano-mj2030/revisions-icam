@@ -239,7 +239,7 @@
                         <div class="pointer-events-none">
                             <h2 class="text-2xl font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors">Sciences & Économie</h2>
                             <p class="text-xs text-emerald-200/70 font-semibold mb-1">Matières incluses :</p>
-                            <p class="text-xs text-slate-400 font-mono bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800">Mathématiques • Physique • Économie</p>
+                            <p id="matieres-sciences" class="text-xs text-slate-400 font-mono bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800">Mathématiques • Physique • Économie</p>
                         </div>
                         <div class="flex items-center gap-2 text-sm font-semibold text-emerald-400 pt-2 pointer-events-none">
                             <span>Voir les cours</span>
@@ -270,7 +270,7 @@
                 <div class="flex flex-col items-start gap-4">
                     <button type="button" onclick="retourMatieres()" class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white px-4 py-2 rounded-xl bg-darkcard border border-darkborder transition-all hover:border-slate-500">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                        Retour aux matières
+                        <span id="libelle-retour-matieres">Retour aux matières</span>
                     </button>
                     <div>
                         <span id="badge-matiere-chapitre" class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20"></span>
@@ -706,10 +706,14 @@
 
 <div id="toast" hidden role="status" class="fixed left-1/2 -translate-x-1/2 z-[70] max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-sm text-slate-100 shadow-xl" style="bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));"></div>
 
+<script src="anglais.js"></script>
 <script>
         let anneeSelectionnee = "";
         let categorieSelectionnee = "";
         let matiereSelectionnee = null;
+        let dossierSelectionne = null;      // dossier ouvert d'une matière à dossiers (anglais : vocabulary, grammar)
+        let chapitresAffiches = [];         // chapitres de la liste affichée, dans l'ordre des cartes
+        let dernierChapitreOuvert = null;   // entrée de CHAPITRES de la dernière leçon ou série ouverte
 
         const MATIERES = {
             techniques: [
@@ -722,7 +726,14 @@
             scientifiques: [
                 { id: "MATHS", code: "MATHS", nom: "Mathématiques", icone: "calculator", desc: "Analyse, algèbre, matrices, géométrie & probabilités.", descAnnee: { "1ère Année": "Polynômes, trigo, complexes, suites, intégrales, équations différentielles.", "2ème Année": "Développements limités, matrices, calcul vectoriel, barycentres et produits." } },
                 { id: "PHYS", code: "PHYS", nom: "Physique-Chimie", icone: "flask-conical", desc: "Thermodynamique, électronique, hacheurs & fluides.", descAnnee: { "1ère Année": "Lois des circuits, dipôles, régime sinusoïdal, spectre, filtres et ALI.", "2ème Année": "Réponse indicielle, semi-conducteurs, redressement, hacheur, onduleur." } },
-                { id: "ECO", code: "ECO", nom: "Économie & Gestion", icone: "trending-up", desc: "Économie d'entreprise, coûts, marchés & organisation.", descAnnee: { "1ère Année": "Entreprise, production, coûts, amortissements, bilan et résultat.", "2ème Année": "Analyse financière, modes de financement et emprunts, droit du travail." } }
+                { id: "ECO", code: "ECO", nom: "Économie & Gestion", icone: "trending-up", desc: "Économie d'entreprise, coûts, marchés & organisation.", descAnnee: { "1ère Année": "Entreprise, production, coûts, amortissements, bilan et résultat.", "2ème Année": "Analyse financière, modes de financement et emprunts, droit du travail." } },
+                // annees : matière affichée seulement pour ces années (sinon toutes)
+                { id: "ANG", code: "ANG", nom: "Anglais", icone: "languages", annees: ["2ème Année"], desc: "Vocabulaire technique et grammaire.", descAnnee: { "2ème Année": "Deux dossiers : Vocabulary (technologie et industrie 4.0) et Grammar (une règle par chapitre)." },
+                    // dossiers : la page de la matière montre ces cases ; chaque chapitre de CHAPITRES dit son dossier
+                    dossiers: [
+                        { id: "vocabulary", nom: "Vocabulary", icone: "book-a", desc: "Les mots du cours, rangés par thème, avec leur traduction et leur définition." },
+                        { id: "grammar", nom: "Grammar", icone: "spell-check", desc: "Une règle de grammaire par chapitre, avec ses exercices et sa fiche." }
+                    ] }
             ]
         };
 
@@ -841,6 +852,18 @@
         "EST": [
             { num: "CATIA V5", titre: "L'assemblage paramétré", desc: "Paramètres et formules, Product et Part, squelette, boussole, contraintes d'assemblage, manipulation sous contraintes.", lecon: "est2-assemblage", exo: "est2-assemblage" },
             { num: "CATIA V5", titre: "La tôlerie (Generative Sheetmetal Design)", desc: "Paramètres de tôlerie, plaque, pli, découpe, ourlet, bord tombé, développé, exercice de la Jeep.", lecon: "est2-tolerie", exo: "est2-tolerie" }
+        ],
+        "ANG": [
+            // dossier : "vocabulary" ou "grammar" (cases de la matière, voir MATIERES)
+            { num: "Chapitre 1", dossier: "vocabulary", titre: "Les verbes irréguliers", desc: "Base verbale, prétérit, participe passé et traduction de près de 100 verbes irréguliers.", lecon: "ang2-verbes", exo: "ang2-verbes" },
+            { num: "Chapitre 2", dossier: "vocabulary", titre: "Companies and factories", desc: "L'entreprise et l'usine : les personnes, les types d'entreprises, les sites et services de production (vocabulaire de la présentation des stages).", lecon: "ang2-entreprise", exo: "ang2-entreprise" },
+            { num: "Chapitre 3", dossier: "vocabulary", titre: "Truth and lies", desc: "Les types de mensonges, mentir ou déformer la vérité, dire la vérité.", lecon: "ang2-lies", exo: "ang2-lies" },
+            { num: "Chapitre 4", dossier: "vocabulary", titre: "Technology and Industry 4.0", desc: "Le matériel informatique, les pannes à l'aéroport, l'usine connectée, les révolutions industrielles, l'IIoT et la fabrication additive.", lecon: "ang2-techno", exo: "ang2-techno" },
+            { num: "Chapitre 1", dossier: "grammar", titre: "La prononciation de -ED", desc: "/t/, /d/ ou /id/ : le -ed du prétérit des verbes réguliers.", lecon: "ang2-ed", exo: "ang2-ed" },
+            { num: "Chapitre 2", dossier: "grammar", titre: "Give advice", desc: "Should, ought to, Why don't you…?, How about…?, If I were you, I would…", lecon: "ang2-advice", exo: "ang2-advice" },
+            { num: "Chapitre 3", dossier: "grammar", titre: "Traduire « permettre »", desc: "Allow, let, permit · enable, make it possible · allow oneself, take the liberty of.", lecon: "ang2-permettre", exo: "ang2-permettre" },
+            { num: "Chapitre 4", dossier: "grammar", titre: "CAN, COULD and WILL BE ABLE TO", desc: "La capacité au présent, au passé et au futur.", lecon: "ang2-cancould", exo: "ang2-cancould" },
+            { num: "Chapitre 5", dossier: "grammar", titre: "MAKE or DO?", desc: "Créer ou réaliser une action, les expressions à connaître, les formes des deux verbes.", lecon: "ang2-makedo", exo: "ang2-makedo" }
         ]
     }
 };
@@ -893,6 +916,8 @@
             anneeSelectionnee = annee;
             document.getElementById('label-annee-selectionnee').textContent = "— " + annee + " —";
             if (window.StudicamRevisionDS) StudicamRevisionDS.cartes(annee === '1ère Année' ? 'a1' : 'a2');   // Révisions DS de l'année affichée
+            const sciences = document.getElementById('matieres-sciences');   // l'anglais n'existe qu'en 2ème année
+            if (sciences) sciences.textContent = annee === '2ème Année' ? 'Mathématiques • Physique • Économie • Anglais' : 'Mathématiques • Physique • Économie';
 
             cacherToutesLesEtapes();
             document.getElementById('etape-categories').classList.remove('hidden');
@@ -931,7 +956,7 @@
                 body.className = "bg-[#080f14] text-slate-200 min-h-screen flex flex-col justify-between antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-500";
             }
 
-            MATIERES[catKey].forEach(m => {
+            MATIERES[catKey].filter(m => !m.annees || m.annees.includes(anneeSelectionnee)).forEach(m => {
                 const card = document.createElement('button');
                 card.type = "button";
                 
@@ -962,19 +987,48 @@
             chargerIconesEtMaths();
         }
 
-        function ouvrirMatiere(matiere) {
+        // Matière à dossiers (MATIERES[…].dossiers, ex. l'anglais) : sans dossier, on montre les dossiers ;
+        // avec un dossier, ses chapitres (champ « dossier » des entrées de CHAPITRES).
+        function ouvrirMatiere(matiere, dossier) {
             matiereSelectionnee = matiere;
-            
+            const infoDossier = (matiere.dossiers || []).find(d => d.id === dossier) || null;
+            dossierSelectionne = infoDossier ? infoDossier.id : null;
+
             cacherToutesLesEtapes();
             document.getElementById('etape-chapitres-liste').classList.remove('hidden');
 
-            document.getElementById('badge-matiere-chapitre').textContent = anneeSelectionnee + " • " + matiere.code;
-            document.getElementById('titre-matiere-chapitres').textContent = matiere.nom;
+            document.getElementById('badge-matiere-chapitre').textContent = anneeSelectionnee + " • " + matiere.code + (infoDossier ? " • " + infoDossier.nom : "");
+            document.getElementById('titre-matiere-chapitres').textContent = infoDossier ? infoDossier.nom : matiere.nom;
+            const libRetour = document.getElementById('libelle-retour-matieres');
+            if (libRetour) libRetour.textContent = infoDossier ? "Retour aux dossiers" : "Retour aux matières";
 
             const listeDiv = document.getElementById('liste-chapitres');
             listeDiv.innerHTML = "";
 
-            const chapitresDispo = (CHAPITRES[anneeSelectionnee] && CHAPITRES[anneeSelectionnee][matiere.id]) || [];
+            let chapitresDispo = (CHAPITRES[anneeSelectionnee] && CHAPITRES[anneeSelectionnee][matiere.id]) || [];
+            if (matiere.dossiers && !infoDossier) {
+                chapitresAffiches = [];
+                matiere.dossiers.forEach(d => {
+                    const n = chapitresDispo.filter(c => c.dossier === d.id).length;
+                    const carte = document.createElement('button');
+                    carte.type = "button";
+                    carte.className = "w-full text-left bg-darkcard border border-darkborder rounded-2xl p-6 transition-all hover:border-emerald-500/40 hover:-translate-y-0.5 flex items-center gap-5";
+                    carte.innerHTML = `
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-emerald-400"><i data-lucide="${d.icone || 'folder'}" class="w-6 h-6"></i></div>
+                        <div class="flex-1 pointer-events-none">
+                            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Dossier · ${n} ${n > 1 ? 'chapitres' : 'chapitre'}</span>
+                            <h3 class="text-xl font-bold text-white mt-0.5">${d.nom}</h3>
+                            <p class="text-xs text-slate-400 mt-1">${d.desc}</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500"></i>`;
+                    carte.onclick = () => ouvrirMatiere(matiere, d.id);
+                    listeDiv.appendChild(carte);
+                });
+                chargerIconesEtMaths();
+                return;
+            }
+            if (infoDossier) chapitresDispo = chapitresDispo.filter(c => c.dossier === infoDossier.id);
+            chapitresAffiches = chapitresDispo;
 
             if (chapitresDispo.length === 0) {
                 listeDiv.innerHTML = `
@@ -1081,12 +1135,21 @@
         }
 
         function retourChapitres() {
+            // matière à dossiers : revenir au dossier du chapitre quitté (ouvert par une adresse, par ex.)
+            const m = matiereSelectionnee, c = dernierChapitreOuvert;
+            if (m && m.dossiers && c && c.dossier && c.dossier !== dossierSelectionne) return ouvrirMatiere(m, c.dossier);
             cacherToutesLesEtapes();
             document.getElementById('etape-chapitres-liste').classList.remove('hidden');
             chargerIconesEtMaths();
         }
+        // retient le chapitre (entrée de CHAPITRES) d'une leçon ou d'une série qu'on ouvre
+        function noterChapitreOuvert(lecon) {
+            const liste = (matiereSelectionnee && CHAPITRES[anneeSelectionnee] && CHAPITRES[anneeSelectionnee][matiereSelectionnee.id]) || [];
+            dernierChapitreOuvert = liste.find(c => c.lecon === lecon) || null;
+        }
 
         function retourMatieres() {
+            if (matiereSelectionnee && matiereSelectionnee.dossiers && dossierSelectionne) return ouvrirMatiere(matiereSelectionnee);
             cacherToutesLesEtapes();
             document.getElementById('etape-matieres-liste').classList.remove('hidden');
             chargerIconesEtMaths();
@@ -3007,6 +3070,7 @@
                 return;
             }
             exoRanger();
+            noterChapitreOuvert(id);
             window.studicamNav?.noter({ lecon: id, partie: null });
             cacherToutesLesEtapes();
             document.getElementById('etape-lecon-generique').classList.remove('hidden');
@@ -3265,6 +3329,7 @@
                 afficherToast("Cet exercice arrive bientôt.");
                 return;
             }
+            noterChapitreOuvert(exo.chapitre);
             cacherToutesLesEtapes();
             document.getElementById('etape-exercice-generique').classList.remove('hidden');
             document.getElementById('exo-badge').textContent = exo.badge;
@@ -3290,7 +3355,8 @@
             neutre: 'bg-slate-950 border-slate-700',
             juste: 'bg-emerald-500/10 border-emerald-500',
             faux: 'bg-red-500/10 border-red-500',
-            vide: 'bg-slate-950 border-amber-500 border-dashed'
+            vide: 'bg-slate-950 border-amber-500 border-dashed',
+            orthographe: 'bg-amber-500/10 border-amber-400'
         };
 
         function groupesDe4(bits) {
@@ -3494,6 +3560,7 @@
             "eco1-typologie", "eco1-fonctions", "eco1-environnement", "eco1-partenaires", "eco1-processus", "eco1-politique", "eco1-couts", "eco1-amortissements", "eco1-entreprise", "eco1-bilan", "eco1-resultat", "eco1-sig",
             "maths-dl", "maths-matrices", "maths-vecto", "maths-geo", "m2-fvect", "m2-deuxvar",
             "phys-sli", "phys-semi", "phys-redress", "phys-hacheur", "phys-onduleur", "phys-gradateur", "phys-can", "phys-cna", "phys-transfo",
+            "ang2-ed", "ang2-advice", "ang2-permettre", "ang2-cancould", "ang2-makedo",
             "cm2-engrenages", "cm2-point", "cm2-inertie", "cm2-dynamique",
             "ce2-dimensions", "ce2-triphase", "ce2-polaires", "ce2-magneto", "ce2-choix", "ce2-asynchrone", "ce2-synchrone", "ce2-variateurs",
             "aii2-gemma", "aii2-grafcet", "aii2-asserv",
@@ -6736,6 +6803,7 @@
             const nom = `${id}-f-${c.cle}`;
             if (c.kind === 'select') return `<label class="inline-flex items-center gap-1.5 text-sm text-slate-300">${c.label ? `<span>${c.label}</span>` : ''}<select id="${nom}" class="${EXG_CLASSE}${ETATS_CHAMP.neutre}" style="min-width:15rem;text-align:left"><option value="">Choisir…</option>${c.options.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>`;
             if (c.kind === 'choix') return `<div class="flex flex-wrap gap-x-4 gap-y-1">${c.options.map(([v, l]) => `<label class="flex items-center gap-1.5 text-sm text-slate-200 cursor-pointer"><input type="radio" name="${nom}" id="${nom}-${v}" value="${v}" class="w-4 h-4 accent-amber-400">${l}</label>`).join('')}</div>`;
+            if (c.kind === 'mot') return `<label class="inline-flex flex-wrap items-center gap-1.5 text-sm text-slate-300">${c.label ? `<span>${c.label}</span>` : ''}<input id="${nom}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${c.indice || 'écris ta réponse'}" style="width:${c.largeur || '16rem'};text-align:left" class="${EXG_CLASSE}${ETATS_CHAMP.neutre}"></label>`;
             return `<label class="inline-flex items-center gap-1.5 text-sm text-slate-300">${c.label ? `<span>${c.label}</span>` : ''}<input id="${nom}" type="text" inputmode="decimal" autocomplete="off" placeholder="${c.indice || ''}" style="width:${c.largeur || '5.2rem'}" class="${EXG_CLASSE}${ETATS_CHAMP.neutre}">${c.unite ? `<span class="text-slate-400">${c.unite}</span>` : ''}</label>`;
         }
         function exgChamps(id, q) {
@@ -6823,10 +6891,19 @@
         }
         function exgVerifier(id) {
             const e = EXG[id], q = e.q; let vides = 0, faux = 0, total = 0, decimales = 0;
+            const malEcrits = [];   // mots justes mais mal orthographiés : [saisie, bonne orthographe]
             q.champs.forEach(c => {
                 const nom = `${id}-f-${c.cle}`;
                 if (c.requis === false) return;
                 total++;
+                if (c.kind === 'mot') {
+                    const champ = document.getElementById(nom), v = motVerdict(champ.value, c);
+                    if (v === 'vide') { vides++; champ.className = EXG_CLASSE + ETATS_CHAMP.vide; return; }
+                    champ.className = EXG_CLASSE + ETATS_CHAMP[v === 'juste' ? 'juste' : v === 'orthographe' ? 'orthographe' : 'faux'];
+                    if (v === 'faux') faux++;
+                    if (v === 'orthographe') malEcrits.push([champ.value.trim(), c.sol[0]]);
+                    return;
+                }
                 if (c.kind === 'choix') {
                     const choisi = document.querySelector(`input[name="${nom}"]:checked`);
                     if (!choisi) vides++; else if (choisi.value !== c.sol) faux++;
@@ -6848,8 +6925,10 @@
             const bilan = document.getElementById(`${id}-bilan`);
             let texte, ok = false;
             if (vides) texte = `Il reste ${vides} réponse${vides > 1 ? 's' : ''} à donner.`;
-            else if (faux) texte = `${faux} réponse${faux > 1 ? 's sont fausses' : ' est fausse'}.${decimales ? ' ' + MSG_DECIMALES : ''}`;
+            else if (faux) texte = (total === 1 && q.champs[0].kind === 'mot' ? "C'est faux." : `${faux} réponse${faux > 1 ? 's sont fausses' : ' est fausse'}.`) + (decimales ? ' ' + MSG_DECIMALES : '');
+            else if (malEcrits.length) { ok = true; texte = `C'est bon, mais c'est mal orthographié : ${malEcrits.map(([s, b]) => `« ${s} » s'écrit « ${b} »`).join(' ; ')}.`; }
             else { ok = true; texte = total > 1 ? 'Bravo, tout est juste !' : 'Bravo, c\'est juste !'; }
+            if (faux && malEcrits.length) texte += ` Mal orthographié : ${malEcrits.map(([s, b]) => `« ${s} » s'écrit « ${b} »`).join(' ; ')}.`;
             if (msgExtra) texte += ' ' + msgExtra;
             bilan.className = 'text-sm min-h-[1.25rem] ' + (ok ? 'text-emerald-300' : 'text-amber-300'); bilan.textContent = texte;
             if (ok && !e.compte && !e.utilisee) { e.compte = true; e.reussies++; }
@@ -6878,6 +6957,56 @@
         const gSigne = () => (Math.random() < 0.5 ? -1 : 1);
         const gNum = (cle, label, sol, extra) => Object.assign({ kind: 'num', cle, label, sol }, extra || {});
         const gChoix = (cle, sol, options, extra) => Object.assign({ kind: 'choix', cle, sol, options }, extra || {});
+        // Mot à écrire (vocabulaire) : sol = texte attendu ou liste de textes acceptés ; extra.interdits = autres
+        // mots de la liste (une réponse égale à l'un d'eux est fausse, même s'il ressemble à la bonne).
+        // Verdict : 'juste', 'orthographe' (bonne réponse mal écrite : accents, une ou deux lettres) ou 'faux'.
+        const gMot = (cle, label, sol, extra) => Object.assign({ kind: 'mot', cle, label, sol: [].concat(sol) }, extra || {});
+        const MOT_ARTICLES = /^(?:(?:a|an|the|to|un|une|le|la|les|des|du|de la)\s+|(?:de l'|l'|d')\s*)/;
+        function motNormaliser(t) {
+            let s = String(t || '').normalize('NFC').toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!?;:]+$/, '').trim();
+            for (let i = 0; i < 2; i++) s = s.replace(MOT_ARTICLES, '');
+            return s.trim();
+        }
+        const motSansAccents = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+        // toutes les façons acceptées d'écrire une réponse du cours : « A / B suite », « X, Y », parenthèses
+        function motVariantes(reponse) {
+            const sortie = new Set();
+            // forme féminine indiquée entre parenthèses : employé(e), technicien(ne), directeur(trice), ouvrier(ère), travailleur(se)
+            const feminin = (t) => t.replace(/(\S+?)\(([^)\s]+)\)/g, (m, mot, fin) => {
+                if (fin === 'trice' || fin === 'rice') return mot.replace(/eur$/, 'rice');
+                if (fin === 'ère') return mot.replace(/er$/, 'ère');
+                if (fin === 'se') return mot.replace(/eur$/, 'euse');
+                return /^(e|ne|le)$/.test(fin) ? mot + fin : mot;
+            });
+            const ajouter = (t) => {
+                const base = t.trim();
+                if (!base) return;
+                [base, base.replace(/\s*\([^)]*\)\s*/g, ' '), feminin(base).replace(/\s*\([^)]*\)\s*/g, ' ')].forEach(v => { const n = motNormaliser(v); if (n) sortie.add(n); });
+            };
+            ajouter(String(reponse));   // la réponse du cours écrite en entier est toujours juste
+            String(reponse).split(/,\s+/).forEach(part => {
+                const m = /^(.*?)(\S+)\s*\/\s*(\S+)(.*)$/.exec(part);
+                if (m) { ajouter(m[1] + m[2] + m[4]); ajouter(m[1] + m[3] + m[4]); ajouter(part.replace(/\s*\/\s*/g, ' ')); } else ajouter(part);
+            });
+            return [...sortie];
+        }
+        function motDistance(a, b) {
+            const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= b.length; j++) d[0][j] = j;
+            for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            return d[a.length][b.length];
+        }
+        function motVerdict(saisie, c) {
+            const s = motNormaliser(saisie);
+            if (!s) return 'vide';
+            const bonnes = c.sol.flatMap(motVariantes);
+            if (bonnes.includes(s)) return 'juste';
+            const interdits = new Set((c.interdits || []).flatMap(motVariantes).filter(x => !bonnes.includes(x)));
+            if (interdits.has(s)) return 'faux';
+            const tol = (n) => (n <= 4 ? 1 : n <= 10 ? 2 : 3);
+            if (bonnes.some(b => motSansAccents(b) === motSansAccents(s) || motDistance(b, s) <= tol(b.length))) return 'orthographe';
+            return 'faux';
+        }
         const OUINON = [['oui', 'Oui'], ['non', 'Non']];
         const gTexNb = (x) => (x < 0 ? `(${x})` : String(x));
         const gTexV = (v) => '\\begin{pmatrix}' + v.join(' \\\\ ') + '\\end{pmatrix}';
@@ -18407,6 +18536,367 @@
         }
         EXB('phys-transfo', 'phys-transfo', 'Physique • 2ème Année', 'Transformateur monophasé', 'Transformateur monophasé', { id: 'trf', types: { rapport: trfRapport, courants: trfCourants, plaque: trfPlaque, rendement: trfRendement, quiz: trfQuiz }, libelles: { tout: 'Tout', rapport: 'Rapport et type', courants: 'Courants et puissance', plaque: 'Plaque signalétique', rendement: 'Pertes et rendement', quiz: 'Cours' } }, 'zap');
         RENVOIS['phys-transfo'] = { rapport: [2, 3], courants: [3], plaque: [6], rendement: [4, 5], quiz: [1, 2, 3, 4, 5, 6] };
+
+        // ==========================================
+        // Anglais A2 : deux cartes, Vocabulary et Grammar (données : public/anglais.js)
+        // ==========================================
+        const ANGL = window.StudicamAnglais || {};
+        const angB = (w) => `<strong>${w}</strong>`;
+        LECONS["ang2-techno"] = {
+            badge: "Anglais • 2ème Année", titre: "Technology and Industry 4.0",
+            sections: () => [
+                { titre: "1. Technology – Equipment", icone: "monitor", contenu: [
+                    H.p(R`Le matériel informatique, d'après l'encadré du manuel (traductions du manuel).`),
+                    H.tableau(["Noun", "Français"], ANGL.EQUIP.slice(0, 13).map(([e, f]) => [angB(e), f])),
+                    H.tableau(["Verb", "Français"], ANGL.EQUIP.slice(13).map(([e, f]) => [angB(e), f])),
+                    H.note(R`<strong>function</strong> est un nom (une fonction) et un verbe (fonctionner). <strong>Hardware</strong> et <strong>software</strong> sont indénombrables : pas de -s, pas de <em>a</em>. <strong>Feature</strong> : une caractéristique, une fonctionnalité.`)
+                ].join('') },
+                { titre: "2. Airport Chaos", icone: "plane", contenu: [
+                    H.tableau(["Word / expression", "Meaning", "Example", "Traduction (DeepL)"], ANGL.AIRPORT.map(([w, m, ex, fr]) => [angB(w), m, `<em>${ex}</em>`, fr])),
+                    H.note(R`<em>« It was Friday the 13th – what could possibly go wrong? »</em> : phrase ironique, dite après une série d'événements malheureux.`)
+                ].join('') },
+                { titre: "3. Connectivity in industry", icone: "wifi", contenu: [
+                    H.p(R`Les mots de l'usine connectée (texte de la fiche CAN / COULD).`),
+                    H.tableau(["Word", "Definition", "Traduction (DeepL)"], ANGL.DEF.map(([w, d, fr]) => [angB(w), d, fr]))
+                ].join('') },
+                { titre: "4. What is Industry 4.0?", icone: "factory", contenu: [
+                    H.tableau(["Étape", "Ce qu'elle apporte"], [
+                        [angB("Industry 1.0") + " (1784)", "mechanisation · steam power · weaving loom"],
+                        [angB("Industry 2.0") + " (1870)", "assembly line · mass production · electrical energy"],
+                        [angB("Industry 3.0") + " (1969)", "automation · computers and electronics"],
+                        [angB("Industry 4.0") + " (today)", "Cyber Physical Systems · Internet of Things · networks"]
+                    ]),
+                    H.note(`<em>${ANGL.DEF_INDUS[0]}</em><br>Traduction DeepL : « ${ANGL.DEF_INDUS[1]} »`),
+                    H.tableau(["Word", "Definition", "Traduction (DeepL)"], ANGL.INDUS.map(([w, d, fr]) => [angB(w), d, fr])),
+                    H.tableau(["Autres mots de la frise", "Traduction (DeepL)"], ANGL.FRISE.map(([w, fr]) => [angB(w), fr])),
+                    H.p(`<strong>Le texte</strong> : <em>${ANGL.TEXTE_INDUS}</em>`),
+                    H.p(`<strong>Version (DeepL)</strong> : ${ANGL.VERSION_INDUS}`)
+                ].join('') },
+                { titre: "5. Technology and working practices", icone: "briefcase", contenu: [
+                    H.tableau(["Term", "Definition", "Traduction (DeepL)"], ANGL.TERMS.map(([w, d, fr]) => [angB(w), d, fr])),
+                    H.note(R`Hors contexte, DeepL traduit <strong>unfold</strong> par « déploiement » ; avec la définition du cours (<em>gradually develop</em>), le verbe veut dire « se dérouler, se développer peu à peu ».`)
+                ].join('') },
+                { titre: "6. Keywords : IIoT and additive manufacturing", icone: "printer", contenu: [
+                    H.tableau(["Keywords : IIoT", "Traduction (manuel)"], ANGL.KW_IIOT.map(([w, fr]) => [angB(w), fr])),
+                    H.tableau(["Keywords : additive manufacturing", "Traduction (manuel)"], ANGL.KW_ADD.map(([w, fr]) => [angB(w), fr])),
+                    H.note(R`Même mot, autre traduction : ici le manuel traduit <strong>asset</strong> par « une ressource », <strong>rollout</strong> par « un déploiement » et <strong>predictive maintenance</strong> par « l'entretien prédictif » ; dans les parties 3 et 5, DeepL donne « actif », « mise en service » et « maintenance prédictive ». Le sens dépend du contexte.`)
+                ].join('') }
+            ]
+        };
+        // Grammar : une règle = une leçon
+        LECONS["ang2-permettre"] = {
+            badge: "Anglais • 2ème Année", titre: "Traduire « permettre »",
+            sections: () => [
+                { titre: "1. Trois sens, trois traductions", icone: "languages", contenu: [
+                    H.p(R`On ne traduit pas « permettre » toujours par le même verbe : on se demande d'abord <strong>ce que la phrase veut dire</strong>.`),
+                    H.tableau(["Sens en français", "Verbes anglais", "Construction"], [
+                        [angB("Autoriser") + " quelqu'un", "ALLOW, LET, PERMIT", "<strong>allow</strong> sb <strong>to</strong> + verbe · <strong>let</strong> sb + verbe <strong>sans to</strong> · <strong>permit</strong> : plus formel, souvent au passif (<em>is not permitted</em>)"],
+                        [angB("Rendre possible"), "ENABLE, MAKE IT POSSIBLE", "<strong>enable</strong> sb <strong>to</strong> + verbe · <strong>enable</strong> + nom · <strong>make it possible to</strong> + verbe"],
+                        [angB("Se permettre"), "ALLOW ONESELF, TAKE THE LIBERTY", "<strong>allow oneself</strong> + nom (myself, himself…) · <strong>take the liberty of</strong> + verbe en <strong>-ing</strong>"]
+                    ])
+                ].join('') },
+                { titre: "2. Repérer le bon sens", icone: "search", contenu: [
+                    H.liste([
+                        R`Quelqu'un donne son accord à quelqu'un → <strong>allow / let / permit</strong>.`,
+                        R`Un outil, une technologie, une situation rend une action possible → <strong>enable / make it possible</strong>.`,
+                        R`On s'accorde soi-même quelque chose, ou on ose faire quelque chose poliment → <strong>allow oneself / take the liberty of</strong>.`
+                    ]),
+                    H.note(R`<strong>let</strong> est irrégulier (let, let, let) et se construit sans <em>to</em> : <em>let me go</em>. Le pronom réfléchi s'accorde avec le sujet : <em>I allow myself</em>, <em>he allows himself</em>. « Si le temps le permet » : <em>weather permitting</em>.`)
+                ].join('') },
+                { titre: "3. Les phrases du cours", icone: "message-square", contenu: [
+                    H.tableau(["Phrase du cours", "Traduction (DeepL)", "À retenir"], ANGL.PERM_TRAD.map(([fr, en, r]) => [fr, `<em>${en}</em>`, r]))
+                ].join('') }
+            ]
+        };
+        LECONS["ang2-cancould"] = {
+            badge: "Anglais • 2ème Année", titre: "CAN, COULD and WILL BE ABLE TO",
+            sections: () => [
+                { titre: "1. La règle", icone: "cpu", contenu: [
+                    H.tableau(["Forme", "Emploi", "Négation"], [
+                        ["<strong>CAN</strong> + verbe", "capacité ou possibilité <strong>au présent</strong>", "<strong>can't</strong> (cannot)"],
+                        ["<strong>COULD</strong> + verbe", "capacité ou possibilité <strong>dans le passé</strong>", "<strong>couldn't</strong>"],
+                        ["<strong>WILL BE ABLE TO</strong> + verbe", "capacité <strong>dans le futur</strong>", "<strong>won't be able to</strong>"]
+                    ]),
+                    H.note(R`Après <strong>can</strong> et <strong>could</strong> : verbe à la base, <strong>sans to</strong>, sans -s, sans -ing, sans -ed (<em>can detect</em>, jamais <em>can to detect</em>). <strong>Will can</strong> n'existe pas : au futur, <strong>will be able to</strong> + verbe.`)
+                ].join('') },
+                { titre: "2. Repères de temps", icone: "clock", contenu: [
+                    H.liste([
+                        R`<em>Twenty years ago, in the past, before…</em> → <strong>could / couldn't</strong> ;`,
+                        R`<em>Today, modern, now…</em> → <strong>can / can't</strong> ;`,
+                        R`<em>In the future, in a few years…</em> → <strong>will be able to / won't be able to</strong>.`
+                    ])
+                ].join('') },
+                { titre: "3. Les phrases du cours", icone: "message-square", contenu: [
+                    H.tableau(["Phrase", "Avec", "Réécrite"], ANGL.CCW_TRANSFO.map(([p, m, r]) => [`<em>${p}</em>`, m, `<em>${r}</em>`]))
+                ].join('') }
+            ]
+        };
+        LECONS["ang2-makedo"] = {
+            badge: "Anglais • 2ème Année", titre: "MAKE or DO?",
+            sections: () => [
+                { titre: "1. La règle", icone: "hammer", contenu: [
+                    H.tableau(["Verbe", "Idée", "Exemples"], [
+                        ["<strong>MAKE</strong>", "<strong>créer, produire, fabriquer</strong> quelque chose", "make a product, make a decision, make a plan, make a mistake, make money"],
+                        ["<strong>DO</strong>", "<strong>réaliser une action, une tâche, une activité</strong>", "do homework, do a job, do research, do an exercise, do your best"]
+                    ]),
+                    H.note(R`Il y a des exceptions : on apprend les expressions <strong>en entier</strong>, sans traduire mot à mot « faire ».`)
+                ].join('') },
+                { titre: "2. Les expressions", icone: "list", contenu: [
+                    H.tableau(["MAKE", "DO"], ANGL.MD_EXPRESSIONS.concat([["make improvements (améliorer)", "do someone a favour (rendre service)"]]))
+                ].join('') },
+                { titre: "3. Conjuguer MAKE et DO", icone: "repeat", contenu: [
+                    H.tableau(["Base", "3e pers. présent", "Prétérit", "Participe passé", "-ing"], [["make", "makes", "made", "made", "making"], ["do", "does", "did", "done", "doing"]]),
+                    H.liste([
+                        R`<strong>Made</strong>, jamais « maked » : make est irrégulier.`,
+                        R`Après <strong>have / has / haven't</strong> → participe passé : <em>has made</em>, <em>haven't done</em> (pas « did »).`,
+                        R`<em>is / am … -ing</em> → <em>making</em>, <em>doing</em>. Après <strong>will</strong>, <strong>must</strong> ou <strong>to</strong> → base verbale.`,
+                        R`<em>yesterday, last week, last year</em> → prétérit (<em>made, did</em>).`
+                    ])
+                ].join('') }
+            ]
+        };
+        // QCM : bonne réponse + intrus, mélangés par qcm()
+        const angQ = (q, bon, intrus, expl) => qcm(q, '0', [['0', bon], ...intrus.map((x, i) => [String(i + 1), x])], expl);
+        // trois intrus pris au hasard dans la même liste (colonne i)
+        const angIntrus = (liste, k, i) => [...new Set(melanger(liste.map((_, j) => j).filter(j => j !== k && liste[j][i] !== liste[k][i])).map(j => liste[j][i]))].slice(0, 3);   // valeurs toutes différentes
+        const ANG_TRAD = () => [[ANGL.EQUIP, 1, 'manuel'], [ANGL.AIRPORT, 3, 'DeepL'], [ANGL.DEF, 2, 'DeepL'], [ANGL.INDUS, 2, 'DeepL'], [ANGL.FRISE, 1, 'DeepL'], [ANGL.TERMS, 2, 'DeepL'], [ANGL.KW_IIOT, 1, 'manuel'], [ANGL.KW_ADD, 1, 'manuel']];
+        const ANG_DEFS = () => [ANGL.AIRPORT, ANGL.DEF, ANGL.INDUS, ANGL.TERMS];
+        // Vocabulaire : réponse à écrire (gMot). sols : réponses acceptées ; interdits : les autres mots de la liste
+        const angM = (q, sols, interdits, expl) => {
+            const s = [].concat(sols);
+            return { enonce: `<p>${q}</p>`, champs: [gMot('r', '', s, { interdits })],
+                correction: `<p>Réponse : <strong class="text-white">${s[0]}</strong>${s.length > 1 ? ` (accepté aussi : ${s.slice(1).join(', ')})` : ''}.${expl ? ' ' + expl : ''}</p>` };
+        };
+        // écrire la colonne « vers » du mot k à partir de sa colonne « de » ; les mots qui ont la même colonne « de » sont acceptés aussi
+        function angEcrire(liste, k, de, vers, q, expl) {
+            const cible = motVariantes(liste[k][de]);
+            const sols = [liste[k][vers]].concat(liste.filter((l, j) => j !== k && motVariantes(l[de]).some(v => cible.includes(v))).map(l => l[vers]));
+            return angM(q, [...new Set(sols)], liste.map(l => l[vers]).filter(x => !sols.includes(x)), expl);
+        }
+        function angTrad() {
+            const [liste, i, src] = choisir(ANG_TRAD()), k = aleaEntier(liste.length);
+            return angEcrire(liste, k, 0, i, `Traduis en français : « <strong>${liste[k][0]}</strong> »`, `(traduction ${src})`);
+        }
+        function angTheme() {
+            const [liste, i, src] = choisir(ANG_TRAD()), k = aleaEntier(liste.length);
+            return angEcrire(liste, k, i, 0, `Écris en anglais : « <strong>${liste[k][i]}</strong> »`, `(traduction ${src})`);
+        }
+        function angDef() {
+            const liste = choisir(ANG_DEFS()), k = aleaEntier(liste.length);
+            if (Math.random() < 0.5) return angQ(`Definition of « <strong>${liste[k][0]}</strong> » ?`, liste[k][1], angIntrus(liste, k, 1), '');
+            return angEcrire(liste, k, 1, 0, `Which word means : <em>${liste[k][1]}</em>`, '');
+        }
+        function angPhrases() {
+            if (Math.random() < 0.4) {
+                const [q, bon, intrus, e, src] = choisir(ANGL.PHRASES_VOCAB);
+                if (bon.includes('…')) return angQ(`${q} <span class="text-slate-500">(${src})</span>`, bon, intrus, e);   // deux mots à placer : QCM
+                return angM(`${q} <span class="text-slate-500">(${src})</span>`, bon, intrus, e);
+            }
+            const [mot, k, e] = choisir(ANGL.FRISE_EX);
+            return angQ(`In the timeline, which stage of industry does « <strong>${mot}</strong> » belong to?`, ANGL.ETAPES[k], ANGL.ETAPES.filter((_, j) => j !== k), e);
+        }
+        EXB('ang2-techno', 'ang2-techno', 'Anglais • 2ème Année', 'Technology and Industry 4.0', 'Technology and Industry 4.0', { id: 'angv', types: { trad: angTrad, theme: angTheme, def: angDef, phrases: angPhrases }, libelles: { tout: 'Tout', trad: 'Anglais → français', theme: 'Français → anglais', def: 'Définitions', phrases: 'Phrases du cours' } }, 'book-a');
+        RENVOIS['ang2-techno'] = { trad: [1, 2, 3, 4, 5, 6], theme: [1, 2, 3, 4, 5, 6], def: [2, 3, 4, 5], phrases: [1, 2, 4] };
+        function angPerm() { const [q, bon, intrus, e] = choisir(ANGL.PERM); return angQ(q, bon, intrus, e); }
+        function angCcw() { const [q, r, e] = choisir(ANGL.CCW_EX); return angQ(q, r, ANGL.CCW.filter(x => x !== r).slice(0, 5), e); }
+        function angMd() { const [q, r, e, src] = choisir(ANGL.MD_EX); return angQ(`${q} <span class="text-slate-500">(${src})</span>`, r, ANGL.MD[r].slice(1), e); }
+        // QCM sur les règles, une liste par leçon de grammaire
+        const ANG_REGLES = {
+            permettre: [
+                ['« Mon chef me <strong>permet</strong> de partir » : quelqu\'un autorise quelqu\'un. On emploie…', 'a', [['a', 'allow / let / permit'], ['e', 'enable / make it possible'], ['t', 'take the liberty of']], ''],
+                ['« Cette machine <strong>permet</strong> de gagner du temps » : un outil rend une action possible. On emploie…', 'e', [['e', 'enable / make it possible'], ['a', 'allow oneself'], ['l', 'let']], ''],
+                ['Après let, le verbe se met…', 's', [['s', 'à la base, sans to (let me go)'], ['t', 'avec to (let me to go)'], ['i', 'en -ing (let me going)']], ''],
+                ['take the liberty of + …', 'i', [['i', 'verbe en -ing'], ['b', 'base verbale'], ['t', 'to + verbe']], ''],
+                ['« Si le temps le permet » se dit…', 'w', [['w', 'weather permitting'], ['a', 'weather allowing me'], ['l', 'let the weather']], '']
+            ],
+            cancould: [
+                ['Pour parler d\'une capacité dans le futur, on dit…', 'w', [['w', 'will be able to'], ['c', 'will can'], ['o', 'could']], 'Will can n\'existe pas.'],
+                ['Après can et could, le verbe est…', 'b', [['b', 'à la base, sans to'], ['t', 'précédé de to'], ['s', 'avec un -s à la 3e personne']], ''],
+                ['« Twenty years ago, engineers ___ monitor machines remotely. » On attend…', 'c', [['c', 'couldn\'t'], ['n', 'can\'t'], ['w', 'won\'t be able to']], 'Passé : could / couldn\'t.'],
+                ['La négation de will be able to est…', 'w', [['w', 'won\'t be able to'], ['c', 'will can\'t'], ['n', 'will not can']], ''],
+                ['« In a few years… » appelle…', 'f', [['f', 'will be able to'], ['p', 'could'], ['c', 'can']], 'Futur.']
+            ],
+            makedo: [
+                ['MAKE exprime plutôt l\'idée de…', 'c', [['c', 'créer, produire, fabriquer'], ['a', 'réaliser une tâche, une activité'], ['r', 'répéter']], ''],
+                ['Le participe passé de make est…', 'm', [['m', 'made'], ['k', 'maked'], ['d', 'done']], ''],
+                ['Après have / has, on met…', 'p', [['p', 'le participe passé (has made, have done)'], ['r', 'le prétérit (has did)'], ['b', 'la base (has do)']], ''],
+                ['On dit…', 'h', [['h', 'do homework'], ['m', 'make homework'], ['d', 'make my homeworks']], ''],
+                ['On dit…', 'd', [['d', 'make a decision'], ['o', 'do a decision'], ['f', 'do a mistake']], '']
+            ]
+        };
+        const angRegles = (cle) => () => qcm(...choisir(ANG_REGLES[cle]));
+        EXB('ang2-permettre', 'ang2-permettre', 'Anglais • 2ème Année', 'Traduire « permettre »', 'Traduire « permettre »', { id: 'angp', types: { phrases: angPerm, regles: angRegles('permettre') }, libelles: { tout: 'Tout', phrases: 'Phrases du cours', regles: 'La règle' } }, 'spell-check');
+        EXB('ang2-cancould', 'ang2-cancould', 'Anglais • 2ème Année', 'CAN, COULD, WILL BE ABLE TO', 'CAN, COULD, WILL BE ABLE TO', { id: 'angc', types: { phrases: angCcw, regles: angRegles('cancould') }, libelles: { tout: 'Tout', phrases: 'Phrases du cours', regles: 'La règle' } }, 'spell-check');
+        EXB('ang2-makedo', 'ang2-makedo', 'Anglais • 2ème Année', 'MAKE or DO', 'MAKE or DO', { id: 'angm', types: { phrases: angMd, regles: angRegles('makedo') }, libelles: { tout: 'Tout', phrases: 'Phrases du cours', regles: 'La règle' } }, 'spell-check');
+        Object.assign(RENVOIS, { 'ang2-permettre': { phrases: [1, 3], regles: [1, 2] }, 'ang2-cancould': { phrases: [1, 2], regles: [1, 2] }, 'ang2-makedo': { phrases: [1, 2, 3], regles: [1, 3] } });
+        // ----- Vocabulary : verbes irréguliers, truth and lies -----
+        LECONS["ang2-verbes"] = {
+            badge: "Anglais • 2ème Année", titre: "Les verbes irréguliers",
+            sections: () => [
+                { titre: "1. Trois formes à connaître", icone: "columns-3", contenu: [
+                    H.p(R`Un verbe <strong>régulier</strong> fait son prétérit et son participe passé en <strong>-ed</strong> (<em>work, worked, worked</em>). Un verbe <strong>irrégulier</strong> a des formes à apprendre par cœur.`),
+                    H.tableau(["Forme", "Emploi", "Exemple"], [
+                        ["<strong>Base verbale</strong> (infinitif)", "présent, après to, will, can, must…", "<em>I <strong>write</strong> a report every week.</em>"],
+                        ["<strong>Prétérit</strong>", "action passée et terminée (yesterday, last week, ago…)", "<em>I <strong>wrote</strong> a report yesterday.</em>"],
+                        ["<strong>Participe passé</strong>", "après have / has (present perfect), au passif", "<em>I have <strong>written</strong> three reports.</em>"]
+                    ]),
+                    H.note(R`Ne pas confondre <strong>lie, lay, lain</strong> (s'allonger) et <strong>lie, lied, lied</strong> (mentir, régulier). Les traductions viennent de DeepL ; certains verbes ont la même (<em>faire</em> : do et make, <em>conduire</em> : drive et lead, <em>voler</em> : fly et steal, <em>frapper</em> : hit et strike).`)
+                ].join('') },
+                { titre: "2. La liste", icone: "list", contenu: [
+                    H.tableau(["Base verbale", "Prétérit", "Participe passé", "Traduction (DeepL)"], ANGL.VERBES.map(([b, p, pp, fr]) => [angB(b), p, pp, fr]))
+                ].join('') }
+            ]
+        };
+        LECONS["ang2-lies"] = {
+            badge: "Anglais • 2ème Année", titre: "Truth and lies",
+            sections: () => ['Types of lies', 'Verbs and actions', 'Telling the truth'].map((rub, i) => ({
+                titre: `${i + 1}. ${rub}`, icone: ['eye-off', 'message-circle-warning', 'shield-check'][i], contenu: [
+                    H.tableau(["Word / expression", "Meaning", "Traduction (DeepL)"], ANGL.LIES.filter(l => l[3] === rub).map(([w, d, fr]) => [angB(w), d, fr])),
+                    i === 0 ? H.note(R`DeepL traduit <strong>pack of lies</strong> par « fausseté » : le sens, d'après la définition, est plutôt « un tissu de mensonges ».`) : ''
+                ].join('')
+            }))
+        };
+        // ----- Grammar : prononciation de -ED, donner un conseil -----
+        LECONS["ang2-ed"] = {
+            badge: "Anglais • 2ème Année", titre: "La prononciation de -ED",
+            sections: () => [
+                { titre: "1. Trois prononciations", icone: "audio-lines", contenu: [
+                    H.p(R`Le <strong>-ed</strong> du prétérit des verbes réguliers se prononce de trois façons. Tout dépend du <strong>dernier son</strong> du verbe (le son, pas la lettre écrite).`),
+                    H.tableau(["Son", "Règle", "Exemples"], ANGL.ED_REGLES.map(([s, r, ex]) => [`<strong>${s}</strong>`, r.replace(' : ', ' :<br>').replace(', et après', ',<br>et après'), ex.reduce((t, e, j) => t + (j ? (j % 2 ? ' · ' : '<br>') : '') + e, '')]))
+                ].join('') },
+                { titre: "2. Comment choisir", icone: "search", contenu: [
+                    H.liste([
+                        R`Le verbe se termine par le son <strong>t</strong> ou <strong>d</strong> → on ajoute une syllabe : <strong>/id/</strong> (<em>want → wanted, decide → decided</em>).`,
+                        R`Sinon, on pose la main sur la gorge : si elle <strong>vibre</strong> (son sonore ou voyelle) → <strong>/d/</strong> (<em>play → played, call → called</em>).`,
+                        R`Si elle ne vibre pas (son sourd, comme chuchoté) → <strong>/t/</strong> (<em>stop → stopped, mix → mixed</em>).`
+                    ]),
+                    H.note(R`Attention au <strong>son</strong> : <em>study → studied</em> finit par la voyelle /i/, donc <strong>/d/</strong> (pas /id/). <em>like</em> finit par le son /k/ : <em>liked</em> se dit <strong>/t/</strong>.`)
+                ].join('') },
+                { titre: "3. Les exemples du cours", icone: "message-square", contenu: [
+                    H.tableau(["Verbe", "Prétérit", "Son"], ANGL.ED_EXEMPLES.map(([v, s]) => [v, `<strong>${v === 'clap' ? 'clapped' : v.endsWith('e') ? v + 'd' : v + 'ed'}</strong>`, s]))
+                ].join('') }
+            ]
+        };
+        LECONS["ang2-advice"] = {
+            badge: "Anglais • 2ème Année", titre: "Give advice",
+            sections: () => ANGL.ADVICE.map(([titre, regle, ex], i) => ({
+                titre: `${i + 1}. ${titre}`, icone: ['message-circle', 'help-circle', 'user', 'thumbs-up', 'alert-triangle'][i], contenu: [
+                    H.p(regle),
+                    H.liste(ex.map(e => `<em>${e}</em>`))
+                ].join('')
+            })).concat([{ titre: "6. À retenir", icone: "lightbulb", contenu: [
+                H.tableau(["Structure", "Verbe qui suit"], [
+                    ["should / shouldn't", "base verbale <strong>sans to</strong>"],
+                    ["ought to / ought not to", "base verbale (le <strong>to</strong> fait partie de « ought to »)"],
+                    ["Why don't you…?", "base verbale <strong>sans to</strong>"],
+                    ["How about…?", "verbe en <strong>-ing</strong>"],
+                    ["If I were you, I would (not)…", "base verbale <strong>sans to</strong>"],
+                    ["I would suggest / recommend (not)…", "verbe en <strong>-ing</strong>"],
+                    ["You had better…", "base verbale <strong>sans to</strong> (conseil fort)"]
+                ])
+            ].join('') }])
+        };
+        // exercices
+        // formes acceptées en plus de celles de la liste (orthographe américaine ou régulière)
+        const ANG_FORMES_ALT = { burnt: ['burned'], dreamt: ['dreamed'], learnt: ['learned'], got: ['gotten'] };
+        function angVerbeForme() {
+            const k = aleaEntier(ANGL.VERBES.length), v = ANGL.VERBES[k], col = Math.random() < 0.5 ? 1 : 2;
+            const sols = [v[col]].concat(ANG_FORMES_ALT[v[col]] && !(col === 1 && v[col] === 'got') ? ANG_FORMES_ALT[v[col]] : []);
+            const interdits = ANGL.VERBES.flatMap(w => w.slice(0, 3)).filter(x => !sols.includes(x) && !motVariantes(v[col]).includes(motNormaliser(x)));
+            return angM(`Écris le <strong>${col === 1 ? 'prétérit' : 'participe passé'}</strong> de « <strong>${v[0]}</strong> » (${v[3]}).`, sols, interdits, `${v[0]}, ${v[1]}, ${v[2]}.`);
+        }
+        function angVerbeTrad() {
+            const k = aleaEntier(ANGL.VERBES.length), v = ANGL.VERBES[k];
+            if (Math.random() < 0.5) return angEcrire(ANGL.VERBES, k, 0, 3, `Traduis en français : « <strong>to ${v[0]}</strong> »`, '(traduction DeepL)');
+            return angEcrire(ANGL.VERBES, k, 3, 0, `Écris en anglais la base verbale de « <strong>${v[3]}</strong> »`, `${v[0]}, ${v[1]}, ${v[2]} (traduction DeepL).`);
+        }
+        function angVerbeBase() {
+            const k = aleaEntier(ANGL.VERBES.length), v = ANGL.VERBES[k];
+            return angEcrire(ANGL.VERBES, k, 2, 0, `« <strong>${v[2]}</strong> » est le participe passé de quel verbe ? Écris sa base verbale.`, `${v[0]}, ${v[1]}, ${v[2]} (${v[3]}).`);
+        }
+        EXB('ang2-verbes', 'ang2-verbes', 'Anglais • 2ème Année', 'Les verbes irréguliers', 'Les verbes irréguliers', { id: 'angi', types: { forme: angVerbeForme, base: angVerbeBase, trad: angVerbeTrad }, libelles: { tout: 'Tout', forme: 'Prétérit et participe passé', base: 'Retrouver la base', trad: 'Traduction' } }, 'columns-3');
+        function angLiesDef() {
+            const k = aleaEntier(ANGL.LIES.length), l = ANGL.LIES[k];
+            if (Math.random() < 0.5) return angQ(`Meaning of « <strong>${l[0]}</strong> » ?`, l[1], angIntrus(ANGL.LIES, k, 1), '');
+            return angEcrire(ANGL.LIES, k, 1, 0, `Which expression means : <em>${l[1]}</em>`, '');
+        }
+        function angLiesTrad() {
+            const k = aleaEntier(ANGL.LIES.length), l = ANGL.LIES[k];
+            if (Math.random() < 0.5) return angEcrire(ANGL.LIES, k, 0, 2, `Traduis en français : « <strong>${l[0]}</strong> »`, '(traduction DeepL)');
+            return angEcrire(ANGL.LIES, k, 2, 0, `Écris en anglais : « <strong>${l[2]}</strong> »`, '(traduction DeepL)');
+        }
+        function angLiesPhrases() { const [q, bon, intrus] = choisir(ANGL.LIES_EX); return angM(`${q} <span class="text-slate-500">(Gap-fill exercise)</span>`, bon, intrus, ''); }
+        EXB('ang2-lies', 'ang2-lies', 'Anglais • 2ème Année', 'Truth and lies', 'Truth and lies', { id: 'angt', types: { def: angLiesDef, trad: angLiesTrad, phrases: angLiesPhrases }, libelles: { tout: 'Tout', def: 'Définitions', trad: 'Traduction', phrases: 'Phrases du cours' } }, 'eye-off');
+        function angEdSon() {
+            const tous = ANGL.ED_EX.concat(ANGL.ED_EXEMPLES), [v, s] = choisir(tous);
+            const rais = { '/t/': 'son final sourd (p, k, f, s, sh, ch, x…)', '/d/': 'son final sonore ou voyelle', '/id/': 'le verbe finit par le son t ou d' }[s];
+            return qcm(`Comment se prononce le <strong>-ed</strong> de « <strong>${v}</strong> » au prétérit ?`, s, [['/t/', '/t/'], ['/d/', '/d/'], ['/id/', '/id/']], `${rais}.`);
+        }
+        function angEdTableau() {
+            const [s, , ex] = choisir(ANGL.ED_REGLES), e = choisir(ex);
+            return qcm(`« <strong>${e}</strong> » : le -ed se prononce…`, s, [['/t/', '/t/'], ['/d/', '/d/'], ['/id/', '/id/']], '');
+        }
+        function angEdRegle() {
+            return qcm(...choisir([
+                ['Après un son sourd (p, k, f, ss, sh, ch, x), le -ed se dit…', 't', [['t', '/t/'], ['d', '/d/'], ['i', '/id/']], ''],
+                ['Après un son sonore ou une voyelle, le -ed se dit…', 'd', [['d', '/d/'], ['t', '/t/'], ['i', '/id/']], ''],
+                ['Quand le verbe finit par le son t ou d, le -ed se dit…', 'i', [['i', '/id/'], ['t', '/t/'], ['d', '/d/']], 'On ajoute une syllabe : wanted, decided.'],
+                ['Pour choisir la prononciation, on regarde…', 's', [['s', 'le dernier son du verbe'], ['l', 'la première lettre du verbe'], ['n', 'le nombre de syllabes']], '']
+            ]));
+        }
+        EXB('ang2-ed', 'ang2-ed', 'Anglais • 2ème Année', 'La prononciation de -ED', 'La prononciation de -ED', { id: 'ange', types: { son: angEdSon, tableau: angEdTableau, regle: angEdRegle }, libelles: { tout: 'Tout', son: "Exercice du cours", tableau: 'Exemples du tableau', regle: 'La règle' } }, 'audio-lines');
+        function angAdvice() {
+            return qcm(...choisir([
+                ['You ___ do more traveling.', 's', [['s', 'should'], ['st', 'should to'], ['o', 'ought']], 'should + base verbale sans to.'],
+                ['You ___ drink so much beer.', 'n', [['n', "shouldn't"], ['nt', "shouldn't to"], ['o', 'ought not']], "shouldn't + base verbale sans to."],
+                ['You ___ do more traveling.', 'o', [['o', 'ought to'], ['ou', 'ought'], ['st', 'should to']], 'ought to : toujours avec to.'],
+                ['You ___ drink so much beer.', 'o', [['o', 'ought not to'], ['ou', 'ought not'], ['nt', "shouldn't to"]], 'ought not to + base verbale.'],
+                ["Why don't you ___ some more time working on the project?", 'b', [['b', 'spend'], ['t', 'to spend'], ['i', 'spending']], "Why don't you + base verbale sans to."],
+                ['How about ___ your tutor for some more constructive criticism?', 'i', [['i', 'asking'], ['b', 'ask'], ['t', 'to ask']], 'How about + verbe en -ing.'],
+                ['If I were you, I would ___ more.', 'b', [['b', 'travel'], ['t', 'to travel'], ['i', 'traveling']], 'would + base verbale sans to.'],
+                ['If I were you, I ___ buy a new phone yet.', 'n', [['n', 'would not'], ['d', "don't would"], ['w', 'would not to']], 'Négatif : would not + base verbale.'],
+                ['I would suggest ___ your tutor if you aren\'t sure what to do.', 'i', [['i', 'asking'], ['t', 'to ask'], ['b', 'ask']], 'suggest + verbe en -ing.'],
+                ['I would recommend ___ advice from your co-workers.', 'i', [['i', 'getting'], ['t', 'to get'], ['b', 'get']], 'recommend + verbe en -ing.'],
+                ['I would recommend ___ in the dark parking lot behind the building.', 'n', [['n', 'not parking'], ['d', "don't park"], ['t', 'not to parking']], 'Négatif : recommend not + verbe en -ing.'],
+                ['You had better ___ working on your homework because it is already 10pm.', 'b', [['b', 'start'], ['t', 'to start'], ['i', 'starting']], 'had better + base verbale sans to.'],
+                ['You ___ call in sick and stay in bed. Your fever is 39 degrees!', 'h', [['h', 'had better'], ['t', 'had better to'], ['w', 'would suggest']], 'Conseil fort : had better.']
+            ]));
+        }
+        function angAdvicePractice() { const [q, bon, intrus, c] = choisir(ANGL.ADVICE_EX); return angQ(`${q} <span class="text-slate-500">(${c})</span>`, bon, intrus, 'Exercice PRACTICE de la fiche.'); }
+        function angAdviceRegle() {
+            return qcm(...choisir([
+                ['Après should, le verbe est…', 'b', [['b', 'à la base, sans to'], ['t', 'précédé de to'], ['i', 'en -ing']], ''],
+                ['Avec ought, on met toujours…', 't', [['t', 'to : ought to + base verbale'], ['i', 'le verbe en -ing'], ['r', 'rien après ought']], ''],
+                ['Après How about…?, le verbe est…', 'i', [['i', 'en -ing'], ['b', 'à la base'], ['t', 'précédé de to']], ''],
+                ["Pourquoi poser une question (Why don't you…?) pour donner un conseil ?", 'd', [['d', 'pour que le conseil soit moins direct'], ['o', 'pour donner un ordre'], ['p', 'pour parler du passé']], ''],
+                ['If I were you, I would… sert à…', 'p', [['p', 'se mettre à la place de la personne pour conseiller gentiment'], ['o', 'donner un ordre'], ['r', 'raconter un souvenir']], ''],
+                ['Après I would suggest / I would recommend, le verbe est…', 'i', [['i', 'en -ing'], ['b', 'à la base'], ['t', 'précédé de to']], ''],
+                ["Pour insister sur l'importance d'un conseil, on emploie…", 'h', [['h', 'you had better + base verbale'], ['s', 'I would suggest + -ing'], ['q', 'How about + -ing ?']], '']
+            ]));
+        }
+        EXB('ang2-advice', 'ang2-advice', 'Anglais • 2ème Année', 'Give advice', 'Give advice', { id: 'anga', types: { phrases: angAdvice, practice: angAdvicePractice, regle: angAdviceRegle }, libelles: { tout: 'Tout', phrases: 'Exemples du cours', practice: 'Exercice PRACTICE', regle: 'La règle' } }, 'message-circle');
+        Object.assign(RENVOIS, { 'ang2-verbes': { forme: [1, 2], base: [2], trad: [2] }, 'ang2-lies': { def: [1, 2, 3], trad: [1, 2, 3], phrases: [1, 3] }, 'ang2-ed': { son: [1, 2], tableau: [1], regle: [1, 2] }, 'ang2-advice': { phrases: [1, 2, 3, 4, 5], practice: [1, 2, 3, 4, 5], regle: [6] } });
+        // ----- Vocabulary : l'entreprise et l'usine (présentation des stages) -----
+        LECONS["ang2-entreprise"] = {
+            badge: "Anglais • 2ème Année", titre: "Companies and factories",
+            sections: () => [
+                { titre: "1. Companies : l'entreprise", icone: "building-2", contenu: [
+                    H.p(R`Le vocabulaire pour présenter l'entreprise de son stage : les personnes, les types d'entreprises, l'organisation (glossaire du manuel, avec ses traductions).`),
+                    H.tableau(["English", "Français"], ANGL.ENTREPRISE.map(([e, f]) => [angB(e), f])),
+                    H.note(R`<strong>staff</strong> et <strong>the workforce</strong> désignent l'ensemble du personnel. <strong>A blue-collar worker</strong> travaille à l'atelier, <strong>a white-collar worker</strong> au bureau.`)
+                ].join('') },
+                { titre: "2. Factories : l'usine", icone: "factory", contenu: [
+                    H.p(R`Les sites de production et les services d'une usine.`),
+                    H.tableau(["English", "Français"], ANGL.USINE.map(([e, f]) => [angB(e), f])),
+                    H.note(R`<strong>plant</strong>, <strong>factory</strong>, <strong>works</strong> (<em>steelworks, ironworks, gasworks</em>) et <strong>facility</strong> désignent tous un site industriel. Un service de l'entreprise : <strong>a department</strong> ; un atelier : <strong>a workshop</strong> ou <strong>a shop</strong>.`)
+                ].join('') }
+            ]
+        };
+        const ANG_ENT = () => [ANGL.ENTREPRISE, ANGL.USINE];
+        function angEntTrad() { const liste = choisir(ANG_ENT()), k = aleaEntier(liste.length); return angEcrire(liste, k, 0, 1, `Traduis en français : « <strong>${liste[k][0]}</strong> »`, '(traduction du manuel)'); }
+        function angEntTheme() { const liste = choisir(ANG_ENT()), k = aleaEntier(liste.length); return angEcrire(liste, k, 1, 0, `Écris en anglais : « <strong>${liste[k][1]}</strong> »`, '(traduction du manuel)'); }
+        EXB('ang2-entreprise', 'ang2-entreprise', 'Anglais • 2ème Année', 'Companies and factories', 'Companies and factories', { id: 'angw', types: { trad: angEntTrad, theme: angEntTheme }, libelles: { tout: 'Tout', trad: 'Anglais → français', theme: 'Français → anglais' } }, 'building-2');
+        RENVOIS['ang2-entreprise'] = { trad: [1, 2], theme: [1, 2] };
 
         // ==========================================
         // Éco A2, chapitre 5 : le diagnostic stratégique (question 18)

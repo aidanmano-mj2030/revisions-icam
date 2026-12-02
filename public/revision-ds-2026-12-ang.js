@@ -18,25 +18,13 @@
     if (!RD) return;
     const { P, UL, NOTE, T, S } = RD.outils;
 
-    // Propositions de MAKE / DO pour une forme donnée : la bonne, la même forme de l'autre verbe, deux autres formes
-    const MD = {
-        do: ['do', 'make', 'does', 'makes'], does: ['does', 'makes', 'do', 'make'], did: ['did', 'made', 'done', 'do'], done: ['done', 'made', 'did', 'make'], doing: ['doing', 'making', 'do', 'make'],
-        make: ['make', 'do', 'makes', 'does'], makes: ['makes', 'does', 'make', 'do'], made: ['made', 'did', 'done', 'make'], making: ['making', 'doing', 'make', 'do']
-    };
+    // Mots et phrases : public/anglais.js (partagés avec la matière Anglais)
+    const A = window.StudicamAnglais;
+    if (!A) return;
+    const { MD, CCW, DEF, EQUIP, AIRPORT, INDUS, FRISE, TERMS, KW_IIOT, KW_ADD, ETAPES } = A;
+    // MAKE / DO : la bonne forme, la même forme de l'autre verbe, deux autres formes
     const md = (phrase, rep, expl, src) => ({ q: phrase, opts: MD[rep].slice(), ok: [0], expl, src });
-    const CCW = ['can', "can't", 'could', "couldn't", 'will be able to', "won't be able to"];
     const ccw = (phrase, rep, expl) => ({ q: phrase, opts: CCW.slice(), ok: [CCW.indexOf(rep)], expl, src: 'Exercise 1 – Complete the sentences' });
-    // Vocabulaire de la fiche CAN / COULD, rangé dans la partie Vocabulary : [mot, définition, traduction DeepL]
-    const DEF = [
-        ['Connectivity', 'The connection between devices and systems', 'connectivité'],
-        ['Sensor', 'A device that detects changes in its environment', 'capteur'],
-        ['Data', 'Information collected by machines', 'données'],
-        ['Remote monitoring', 'Observing or controlling equipment from another location', 'télésurveillance'],
-        ['Automation', 'Using machines to perform tasks automatically', 'automatisation'],
-        ['Downtime', 'The period when a machine is not working', "temps d'arrêt"],
-        ['Predictive maintenance', 'Identifying possible equipment failures before they happen', 'maintenance prédictive'],
-        ['Real-time', 'Information available immediately', 'temps réel']
-    ];
     // « Permettre » : les quatre phrases traduites par DeepL, à compléter avec le bon verbe
     const perm = (q, opts, expl) => ({ q, opts, ok: [0], expl, src: 'TRANSLATE – phrases traduites par DeepL' });
 
@@ -60,14 +48,7 @@
                     ]))
             ],
             qcm: [
-                perm("My boss ___ me leave early on Fridays.", ['lets', 'allows', 'enables', 'permits'],
-                    "let + me + verbe sans to : lets me leave. Allow, enable et permit demandent to (allows me to leave)."),
-                perm("This app ___ you to share documents.", ['allows', 'lets', 'makes', 'takes'],
-                    "allow + sb + to + verbe : allows you to share (DeepL). Let se construit sans to, make et take ne vont pas ici."),
-                perm("I'm taking the liberty of ___ you.", ['contacting', 'contact', 'to contact', 'contacted'],
-                    "take the liberty of + verbe en -ing : contacting."),
-                perm("Weather ___, we'll go to the beach tomorrow.", ['permitting', 'permits', 'permitted', 'allowing'],
-                    "weather permitting = « si le temps le permet », expression toute faite."),
+                ...A.PERM.map(([q, bon, intrus, e]) => perm(q, [bon].concat(intrus), e)),
                 { calc: true, q: "Traduis : « Le patron me permet de partir tôt le vendredi. »", src: 'TRANSLATE',
                     steps: ["Sens : quelqu'un autorise quelqu'un → allow / let.", "Traduction DeepL : « My boss lets me leave early on Fridays. »", "À retenir : let + me + verbe sans to ; « le vendredi » (chaque semaine) → on Fridays."] },
                 { calc: true, q: "Traduis : « Cette application permet le partage des documents. »", src: 'TRANSLATE',
@@ -99,15 +80,7 @@
                     P(`Le texte décrit une usine connectée : grâce à l'<b>Internet of Things (IoT)</b>, machines, capteurs et ordinateurs communiquent entre eux. Les capteurs mesurent température, pression, vitesse et vibrations, et les ingénieurs analysent ces données en temps réel. La maintenance prédictive permet de repérer les signes d'alerte et de réparer avant la panne. Autrefois, les ouvriers inspectaient les machines à la main ; aujourd'hui, les systèmes envoient des alertes sur le smartphone des techniciens. À l'avenir, l'IA et la 5G permettront de surveiller des usines entières à distance, avec des risques : cyberattaques, pannes de réseau, sécurité des données.`))
             ],
             qcm: [
-                ccw("Modern industrial robots ___ perform repetitive tasks with great precision.", 'can', "Aujourd'hui (modern) : can."),
-                ccw("Twenty years ago, factory managers ___ monitor production from their smartphones.", "couldn't", "Passé (twenty years ago), et impossible à l'époque : couldn't."),
-                ccw("Connected sensors ___ detect abnormal vibrations in industrial machines.", 'can', "Capacité actuelle : can."),
-                ccw("In the future, artificial intelligence ___ predict equipment failures before they happen.", 'will be able to', "Futur (in the future) : will be able to."),
-                ccw("Before industrial automation, workers ___ control every machine from a central computer.", "couldn't", "Passé (before…), impossible : couldn't."),
-                ccw("Engineers ___ use real-time data to improve production efficiency.", 'can', "Présent : can."),
-                ccw("In a few years, factories ___ operate with fewer human interventions.", 'will be able to', "Futur (in a few years) : will be able to."),
-                ccw("Traditional machines ___ communicate with other machines unless they are equipped with the appropriate technology.", "can't", "Présent, impossible sans équipement : can't."),
-                ccw("With 5G connectivity, industrial robots ___ exchange information more quickly.", 'can', "Capacité actuelle : can."),
+                ...A.CCW_EX.map(([q, r, e]) => ccw(q, r, e)),
                 { calc: true, q: "Exercise 2 – Transform the sentences : réécris chaque phrase avec le mot entre parenthèses.", src: 'Exercise 2',
                     steps: [
                         "1. Connected machines exchange information. (CAN) → Connected machines can exchange information.",
@@ -156,29 +129,7 @@
                     ]))
             ],
             qcm: [
-                md("I need to ___ my homework before tomorrow.", 'do', "do homework.", 'Exercise 1'),
-                md("Our company ___ electronic components.", 'makes', "Produire : make, 3e personne → makes.", 'Exercise 1'),
-                md("We must ___ a decision before Friday.", 'make', "make a decision ; après must, base verbale.", 'Exercise 1'),
-                md("The technician ___ an inspection every morning.", 'does', "do an inspection, 3e personne → does.", 'Exercise 1'),
-                md("She ___ a lot of mistakes in her first report.", 'makes', "make a mistake.", 'Exercise 1'),
-                md("They want to ___ business with foreign companies.", 'do', "do business.", 'Exercise 1'),
-                md("We need to ___ some research before starting the project.", 'do', "do research.", 'Exercise 1'),
-                md("He always ___ his best at work.", 'does', "do your best, 3e personne → does.", 'Exercise 1'),
-                md("The manager ___ a phone call to the client.", 'makes', "make a phone call.", 'Exercise 1'),
-                md("Our team has ___ excellent progress this year.", 'made', "make progress ; après has → participe passé made.", 'Exercise 1'),
-                md("I have to ___ some paperwork this afternoon.", 'do', "do paperwork.", 'Exercise 1'),
-                md("The company ___ a profit last year.", 'made', "make a profit ; last year → prétérit made.", 'Exercise 1'),
-                md("We need to ___ a plan for the new project.", 'make', "make a plan.", 'Exercise 1'),
-                md("Can you ___ me a favour?", 'do', "do someone a favour.", 'Exercise 1'),
-                md("The engineer ___ a lot of effort to solve the problem.", 'made', "make an effort ; récit au passé → made.", 'Exercise 1'),
-                md("Last week, our team ___ an important decision.", 'made', "make a decision ; last week → prétérit made.", 'Exercise 2 – Professional situations'),
-                md("Tomorrow, I will ___ an inspection of the building.", 'do', "do an inspection ; après will → base verbale.", 'Exercise 2 – Professional situations'),
-                md("The company is ___ a lot of money this year.", 'making', "make money ; is + -ing → making.", 'Exercise 2 – Professional situations'),
-                md("We haven't ___ enough research yet.", 'done', "do research ; après haven't → participe passé done.", 'Exercise 2 – Professional situations'),
-                md("The technician ___ a mistake yesterday.", 'made', "make a mistake ; yesterday → prétérit made.", 'Exercise 2 – Professional situations'),
-                md("I am ___ a training course at the moment.", 'doing', "do a training course ; am + -ing → doing.", 'Exercise 2 – Professional situations'),
-                md("The manager has ___ an appointment with the supplier.", 'made', "make an appointment ; après has → made (jamais « maked »).", 'Exercise 2 – Professional situations'),
-                md("We need to ___ improvements to the production process.", 'make', "make improvements.", 'Exercise 2 – Professional situations'),
+                ...A.MD_EX.map(([q, r, e, s]) => md(q, r, e, s)),
                 { calc: true, q: "Exercise 3 – Correct the mistakes (ou écris CORRECT) : 1. I need to make my homework. 2. The company does electronic equipment. 4. He did a mistake in the calculation. 5. She made a lot of progress. 6. The technician makes an inspection every day. 7. I have to make some paperwork. 8. They did a decision yesterday.", src: 'Exercise 3',
                     steps: [
                         "1. I need to do my homework.",
@@ -200,63 +151,7 @@
         const autres = [1, Math.floor(n / 2), n - 1].map((d) => liste[(k + d) % n][1]); // trois décalages distincts et non nuls dès 4 mots
         return { q: `${consigne} « ${liste[k][0]} »`, opts: [liste[k][1]].concat(autres), ok: [0], expl: `${liste[k][0]} : ${liste[k][1]}.`, src };
     };
-    const EQUIP = [
-        ['device', 'appareil, dispositif'], ['software', 'logiciel'], ['hardware', 'matériel informatique'], ['printer', 'imprimante'],
-        ['copier', 'photocopieuse'], ['function (n / vb)', 'fonction / fonctionner'], ['feature', 'caractéristique'], ['keyboard', 'clavier'],
-        ['laptop', 'ordinateur portable'], ['mouse', 'souris'], ['screen', 'écran'], ['monitor', 'moniteur'], ['voicemail', 'messagerie vocale'],
-        ['swipe (vb)', 'faire défiler'], ['click (vb)', 'cliquer'], ['drag and drop (vb)', 'glisser-déposer'], ['plug in (vb)', 'brancher'],
-        ['unplug (vb)', 'débrancher'], ['crash (vb)', 'tomber en panne (PC)'], ['share (vb)', 'partager']
-    ];
-    // [mot, définition, exemple, traduction DeepL]
-    const AIRPORT = [
-        ['Layover', 'A stop between two flights.', 'I have a three-hour layover in Chicago.', 'escale'],
-        ['Glitch', 'A small technical problem.', 'A computer glitch disrupted the system.', 'problème technique'],
-        ['Stranded', 'Unable to continue your journey.', 'Thousands of passengers were stranded.', 'passager bloqué'],
-        ['Cancelled', 'A flight that will not take place.', 'Our flight was cancelled.', 'annulation'],
-        ['Delayed', 'Happening later than planned.', 'My flight was delayed by five hours.', 'retard'],
-        ['Ground stop', 'An order preventing aircraft from taking off.', 'The FAA ordered a ground stop.', 'interdiction de décollage'],
-        ['Outage', 'A period when a service or system stops working.', 'A telecommunications outage affected airports.', 'panne'],
-        ['Rebook', 'To arrange a new flight.', 'I had to rebook my flight.', 'changement de réservation'],
-        ['Boarding gate', 'The place where passengers board a plane.', 'We rushed to the boarding gate.', "porte d'embarquement"],
-        ['Refund', 'Money returned after a purchase.', 'The airline offered a full refund.', 'remboursement'],
-        ['Backlog', 'A build-up of unfinished work.', 'Airports faced a huge backlog of flights.', 'retard accumulé'],
-        ['Air traffic control', 'The system that manages aircraft movements.', 'Air traffic control experienced communication problems.', 'contrôle aérien']
-    ];
-    // Industry 4.0, exercice 1 : [mot, définition, traduction DeepL]
-    const INDUS = [
-        ['mechanisation', 'introducing automatic devices into a process', 'mécanisation'],
-        ['assembly line', 'production process with pre-defined steps for machines and workers', 'chaîne de montage'],
-        ['digitisation', 'conversion from analog to digital', 'numérisation'],
-        ['manufacturing', 'producing goods', 'fabrication'],
-        ['business', 'commercial, industrial, or professional activity', 'entreprise'],
-        ['networking', 'connecting objects or people', 'mise en réseau']
-    ];
-    // Mots de la frise sans définition : [mot, traduction DeepL]
-    const FRISE = [
-        ['steam power', 'énergie à vapeur'], ['weaving loom', 'métier à tisser'], ['mass production', 'production de masse'],
-        ['electrical energy', 'énergie électrique'], ['automation', 'automatisation'], ['computers and electronics', 'informatique et électronique'],
-        ['cyber physical systems', 'systèmes cyber-physiques'], ['Internet of Things', 'Internet des objets'], ['networks', 'réseaux']
-    ];
-    // Unit 6, Technology and working practices, exercice 2 : [mot, définition, traduction DeepL]
-    const TERMS = [
-        ['asset', 'something owned by a company that may generate cash flow, reduce expenses or improve sales', 'actif'],
-        ['embedded', 'firmly fixed inside', 'embarqué'],
-        ['routing', 'finding the best path for the data to travel over a network', 'routage'],
-        ['unfold', 'gradually develop', 'déploiement'],
-        ['wayfinding', 'travelling between two locations using environmental or spatial signs', 'orientation'],
-        ['scheduling', 'planning', 'planification'],
-        ['rollout', 'making a product or service available for the 1st time', 'mise en service']
-    ];
-    // Encadrés « Keywords » du manuel (traductions du manuel) : [mot, traduction]
-    const KW_IIOT = [
-        ['an asset', 'une ressource (ici)'], ['a computing device', 'un appareil informatique'], ['faulty', 'défectueux'], ['to hamper', 'entraver'],
-        ['to occur', 'se produire'], ['predictive maintenance', "l'entretien prédictif"], ['a rollout', 'un déploiement']
-    ];
-    const KW_ADD = [
-        ['a blueprint', 'un plan, une épure'], ['forging', 'le forgeage'], ['a layer', 'une couche'], ['materials', 'les matériaux'],
-        ['moulding', 'le moulage'], ['a process', 'un procédé'], ['a standard means', 'une méthode standardisée'], ['a tool', 'un outil']
-    ];
-    const ETAPES = ['Industry 1.0 (1784)', 'Industry 2.0 (1870)', 'Industry 3.0 (1969)', 'Industry 4.0 (today)'];
+    // Listes de mots (EQUIP, AIRPORT, INDUS, FRISE, TERMS, KW_IIOT, KW_ADD, ETAPES) : public/anglais.js
     const etape = (mot, k, expl) => ({ q: `In the timeline, which stage of industry does « ${mot} » belong to?`, opts: ETAPES.slice(), ok: [k], expl, src: 'Exercise 3 – Match the words with the stage of industry' });
     const paires = (liste, i) => liste.map((l) => [l[0], l[i]]);
 
