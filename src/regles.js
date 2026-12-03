@@ -127,8 +127,12 @@ const DS_CHAPITRES = {
   },
   "ds-2026-12-ang": {
     annee: "a2",
-    filtres: { vocab: "ang", grammar: "ang" },
-    ang: ["equipment", "airport", "connectivity", "industry", "terms", "keywords", "permettre", "cancould", "makedo"],
+    filtres: { docs: "ang", vocab: "ang", grammar: "ang" },
+    ang: [
+      "equipment", "airport", "connectivity", "industry", "terms", "keywords", "flashcards", "permettre", "cancould", "makedo",
+      // documents du cours (ajout du 03/12)
+      "impression3d", "exosquelettes", "iot", "industrie50", "ecrit",
+    ],
   },
 };
 
