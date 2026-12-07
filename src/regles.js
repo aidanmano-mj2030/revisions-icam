@@ -134,6 +134,17 @@ const DS_CHAPITRES = {
       "impression3d", "exosquelettes", "iot", "industrie50", "ecrit",
     ],
   },
+  "ds-2026-12-a1-partiels": {
+    annee: "a1",
+    filtres: { maths: "maths", phys: "phys", ce: "ce", cm: "cm", oi: "oi", aii: "aii" },
+    // ids des chapitres = ids des leçons (physique 1 à 4 : chapitres de la Révision DS de physique A1)
+    maths: ["m1-calculs", "m1-polynomes", "m1-trigo", "m1-limites", "m1-derivation", "m1-complexes", "maths-partiel-2025"],
+    phys: ["grandeurs", "dipoles", "theoremes", "sinus", "ph1-regime", "phys-partiel-2025"],
+    ce: ["ce1-production", "ce1-schemas"],
+    cm: ["cm1-liaisons", "cm1-torseurs", "cm1-vecteurs", "cm1-cotation", "cm1-cinematique", "cm1-statique", "cm-partiel-2025"],
+    oi: ["oi1-courants", "oi1-projet", "oi1-valeur", "oi1-usinage", "oi1-surfaces", "oi1-mipmap", "oi1-contrat", "oi1-coupe", "oi1-production", "oi-partiel-2025"],
+    aii: ["aii-grafcet", "aii-combinatoire", "aii-portes", "aii-pneu"],
+  },
 };
 
 // Clés exactes de la Révision DS rangées dans annee/matiere : chapitres et examen blanc filtré

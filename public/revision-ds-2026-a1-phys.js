@@ -56,8 +56,8 @@
                 { fig: fig('noeud'), q: "À un nœud arrivent 3 A et 2 A, et repart un courant I et un courant de 1 A. Que vaut I ?", opts: ["6 A", "4 A", "2 A", "0 A"], ok: [1], expl: "3 + 2 = I + 1, donc I = 4 A." },
                 { q: "Que dit la loi des mailles ?", opts: ["La somme des tensions (avec leur signe) le long d'une maille est nulle", "La somme des courants d'une maille est nulle", "Toutes les tensions d'une maille sont égales", "U = R·I dans toute la maille"], ok: [0], expl: "Les courants, c'est la loi des nœuds." },
                 { q: "L'ARQS permet de dire que…", opts: ["Le courant est le même en tout point d'une branche", "La tension est nulle", "Le courant est toujours continu", "Les résistances sont parfaites"], ok: [0], expl: "Valable tant que le temps de propagation est négligeable devant la période (basse fréquence)." },
-                { calc: true, fig: fig('noeud'), q: "Une maille contient un générateur E = 12 V et trois résistances en série : U₁ = 3 V, U₂ = 5 V (fléchées en convention récepteur). Le courant vaut 50 mA. Calculer U₃, la puissance fournie par le générateur et celle reçue par chaque résistance.",
-                    steps: ["Loi des mailles : E − U₁ − U₂ − U₃ = 0, donc U₃ = 12 − 3 − 5 = 4 V.", "Générateur (convention générateur) : P = E·I = 12 × 0,05 = 0,6 W fournis.", "Résistances : P₁ = 3 × 0,05 = 0,15 W, P₂ = 0,25 W, P₃ = 0,2 W.", "Vérification : 0,15 + 0,25 + 0,2 = 0,6 W, toute la puissance fournie est reçue."] }
+                { calc: true, q: "Une maille contient un générateur E = 12 V et trois résistances en série : U₁ = 3 V, U₂ = 5 V (fléchées en convention récepteur). Le courant vaut I = 50 mA. Calculer la tension U₃, puis la puissance P fournie par le générateur et les puissances P₁, P₂, P₃ reçues par les résistances.",
+                    steps: ["Loi des mailles : E − U₁ − U₂ − U₃ = 0, donc U₃ = 12 − 3 − 5 = 4 V.", "Générateur (convention générateur) : P = E·I = 12 × 0,05 = 0,6 W fournis.", "Résistances : P₁ = U₁·I = 3 × 0,05 = 0,15 W, P₂ = U₂·I = 0,25 W, P₃ = U₃·I = 0,2 W.", "Vérification : 0,15 + 0,25 + 0,2 = 0,6 W, toute la puissance fournie est reçue."] }
             ]
         },
         {
@@ -100,7 +100,7 @@
             id: 'theoremes', code: 'CH3', titre: 'Théorèmes généraux', sous: 'Linéarité, Millman, superposition, Thévenin et Norton',
             sections: [
                 S('Millman et superposition', 'network',
-                    F(R`V_N = \dfrac{\sum_k \dfrac{V_k}{R_k} + \sum \eta}{\sum_k \dfrac{1}{R_k}}`, `Millman au nœud N · R<sub>k</sub> résistance de chaque branche, reliée au potentiel V<sub>k</sub> · η sources de courant qui arrivent au nœud`),
+                    F(R`V_N = \dfrac{\sum_k \dfrac{V_k}{R_k}}{\sum_k \dfrac{1}{R_k}}`, `Millman au nœud N · R<sub>k</sub> résistance de chaque branche, reliée au potentiel V<sub>k</sub>`),
                     UL([
                         `<b>Circuit linéaire</b> (R, L, C, sources) : homogène et additif. La <b>puissance</b> n'est pas linéaire : on n'additionne pas les puissances de deux sources.`,
                         `<b>Superposition</b> : on calcule l'effet de chaque source seule, puis on additionne. Éteindre une source de tension : la remplacer par un <b>fil</b>. Une source de courant : par un <b>circuit ouvert</b>.`
@@ -361,6 +361,9 @@
         annales: { titre: 'Physique : anciens DS', court: 'Anciens DS', icone: 'archive', sujets: ANNALES,
             intro: `Les DS n°2 de 2021, 2023 et 2025, regroupés par type d'exercice, avec leur correction (calculs refaits par nous) et une variante. Le vrai / faux est tombé à l'identique en 2023 et en 2025, et le même réseau de résistances deux fois : c'est un bon indice, pas une promesse.` }
     };
+
+    // chapitres de cours partagés avec la Révision des partiels de 1ère année (revision-ds-2026-12-a1-partiels.js)
+    window.StudicamPhysA1 = { cours: COURS, annales: ANNALES };
 
     RD.enregistrer({
         id: 'ds-2026-a1-phys', annee: 'a1', date: new Date(2026, 11, 12), dateAConfirmer: true, archive: true, libelle: 'date non précisée',

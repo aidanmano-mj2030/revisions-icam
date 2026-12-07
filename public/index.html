@@ -740,7 +740,7 @@
       const CHAPITRES = {
     "1ère Année": {
         "CM": [
-            { num: "Chapitre n°1", titre: "Liaisons & Torseurs associés", desc: "Modélisation des liaisons cinématiques, représentations 2D/3D, torseurs cinématiques et statiques.", interactifA1: true },
+            { num: "Chapitre n°1", titre: "Liaisons & Torseurs associés", desc: "Modélisation des liaisons cinématiques, représentations 2D/3D, torseurs cinématiques et statiques.", interactifA1: true, fiche: "cm1-liaisons" },
             { num: "Chapitre n°2", titre: "Les torseurs : notions de base", desc: "Résultante et moment, produit vectoriel, changement de point (BABAR), automoment, couple et glisseur, torseurs statique et cinématique.", lecon: "cm1-torseurs", exo: "cm1-torseurs" },
             { num: "Chapitre n°3", titre: "Calcul vectoriel : produits scalaire et vectoriel", desc: "Scalaire et vecteur, composantes et norme, base orthonormée directe, somme et Chasles, produit scalaire, produit vectoriel, aire et angle.", lecon: "cm1-vecteurs", exo: "cm1-vecteurs" },
             { num: "Chapitre n°4", titre: "La cotation tolérancée", desc: "Cote nominale, écarts et IT, mesure et contrôle, jeu et serrage, ajustements ISO.", lecon: "cm1-cotation", exo: "cm1-cotation" },
@@ -819,7 +819,7 @@
     "2ème Année": {
         "CM": [
             { num: "Chapitre n°1", titre: "Les engrenages", desc: "Module, rapport de transmission, trains d'engrenages et trains épicycloïdaux.", lecon: "cm2-engrenages", exo: "cm2-trains" },
-            { num: "Chapitre n°2", titre: "Produit scalaire & Produit vectoriel", desc: "Calcul vectoriel dans les repères R0, R1, R2, changement de bases & normes.", interactif: true },
+            { num: "Chapitre n°2", titre: "Produit scalaire & Produit vectoriel", desc: "Calcul vectoriel dans les repères R0, R1, R2, changement de bases & normes.", interactif: true, fiche: "cm2-vecteurs" },
             { num: "Chapitre n°3", titre: "Cinématique d'un point", desc: "Vecteurs position, vitesse et accélération, dans des repères fixes ou qui tournent.", lecon: "cm2-point", exo: "cm2-cinematique" },
             { num: "Chapitre n°4", titre: "L'inertie", desc: "Masse, centre d'inertie, moments et produits d'inertie, matrice d'inertie, Huygens et solides usuels.", lecon: "cm2-inertie", exo: "cm2-inertie" }
         ],
@@ -1052,7 +1052,9 @@
                     // pas encore d'exercices pour ce chapitre : on n'affiche que la leçon
                     const aDesExos = chap.interactif || chap.interactifA1 || (chap.exo && EXOS[chap.exo]);
                     // fiche de révision PDF de la leçon (public/fiches/), ouverte dans un nouvel onglet
-                    const aUneFiche = !!chap.lecon && FICHES_REVISION.has(chap.lecon);
+                    // fiche : celle de la leçon, ou champ « fiche » pour un chapitre interactif sans leçon
+                    const idFiche = chap.fiche || chap.lecon;
+                    const aUneFiche = !!idFiche && FICHES_REVISION.has(idFiche);
                     const nbBoutons = 1 + (aDesExos ? 1 : 0) + (aUneFiche ? 1 : 0);
                     let boutonsHTML = `
                         <button onclick="${actionLecon}" class="${nbBoutons === 1 ? 'col-span-2 ' : ''}px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
@@ -1061,7 +1063,7 @@
                         ${aDesExos ? `<button onclick="${actionExo}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium flex items-center justify-center gap-2 transition-all">
                             <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Exercices
                         </button>` : ''}
-                        ${aUneFiche ? `<a href="fiches/${chap.lecon}.pdf" target="_blank" rel="noopener" title="Une page A4 à imprimer ou à télécharger (nouvel onglet)" class="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                        ${aUneFiche ? `<a href="fiches/${idFiche}.pdf" target="_blank" rel="noopener" title="Une page A4 à imprimer ou à télécharger (nouvel onglet)" class="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
                             <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Fiche de révision
                         </a>` : ''}
                     `;
@@ -3554,14 +3556,14 @@
         // qui ouvre le PDF dans un nouvel onglet (affichage, impression, téléchargement par le navigateur).
         const FICHES_REVISION = new Set(["m1-calculs", "m1-polynomes", "m1-trigo", "m1-limites", "m1-derivation", "m1-fonctions", "m1-complexes", "m1-suites", "m1-integrale", "m1-edo", "m1-fourier",
             "ph1-grandeurs", "ph1-dipoles", "ph1-theoremes", "ph1-sinus", "ph1-regime", "ph1-spectre", "ph1-transmittance", "ph1-ali",
-            "cm1-torseurs", "cm1-vecteurs", "cm1-cotation", "cm1-cinematique", "cm1-statique", "ce1-production", "ce1-schemas", "ce1-mcc",
+            "cm1-liaisons", "cm1-torseurs", "cm1-vecteurs", "cm1-cotation", "cm1-cinematique", "cm1-statique", "ce1-production", "ce1-schemas", "ce1-mcc",
             "aii-grafcet", "aii-combinatoire", "aii-codes", "aii-portes", "aii-bascules", "aii-pneu", "aii-capteurs",
             "oi1-courants", "oi1-projet", "oi1-valeur", "oi1-usinage", "oi1-surfaces", "oi1-mipmap", "oi1-contrat", "oi1-coupe", "oi1-production",
             "eco1-typologie", "eco1-fonctions", "eco1-environnement", "eco1-partenaires", "eco1-processus", "eco1-politique", "eco1-couts", "eco1-amortissements", "eco1-entreprise", "eco1-bilan", "eco1-resultat", "eco1-sig",
             "maths-dl", "maths-matrices", "maths-vecto", "maths-geo", "m2-fvect", "m2-deuxvar",
             "phys-sli", "phys-semi", "phys-redress", "phys-hacheur", "phys-onduleur", "phys-gradateur", "phys-can", "phys-cna", "phys-transfo",
             "ang2-ed", "ang2-advice", "ang2-permettre", "ang2-cancould", "ang2-makedo",
-            "cm2-engrenages", "cm2-point", "cm2-inertie", "cm2-dynamique",
+            "cm2-engrenages", "cm2-vecteurs", "cm2-point", "cm2-inertie", "cm2-dynamique",
             "ce2-dimensions", "ce2-triphase", "ce2-polaires", "ce2-magneto", "ce2-choix", "ce2-asynchrone", "ce2-synchrone", "ce2-variateurs",
             "aii2-gemma", "aii2-grafcet", "aii2-asserv",
             "oi-qualite", "oi-kanban", "oi-msp", "oi2-gps", "oi2-veille",
@@ -8739,7 +8741,7 @@
         // ==========================================
         // CE A1 : production d'énergie, composants et schémas, machines à courant continu
         // ==========================================
-        const ceX = (id, libelle, titre, icone, types, libelles, lettres) => { EXOS[id] = { chapitre: id, libelle, badge: 'CE • 1ère Année', titre, demarrer: () => exgLancer(lettres, titre, icone, types, libelles) }; };
+        const ceX = (id, libelle, titre, icone, types, libelles, lettres) => { EXOS[id] = { chapitre: id, libelle, badge: 'CE • 1ère Année', titre, types, libelles, demarrer: () => exgLancer(lettres, titre, icone, types, libelles) }; };
         // QCM : l'ordre des réponses est mélangé à chaque tirage
         const qcm = (q, sol, opts, expl) => ({ enonce: `<p>${q}</p>`, champs: [gChoix('r', sol, melanger(opts.slice()), { groupe: 'Réponse' })], correction: `<p>Réponse : <strong class="text-white">${opts.find(o => o[0] === sol)[1]}</strong>.${expl ? ' ' + expl : ''}</p>` });
         // ---------- production ----------
@@ -8866,7 +8868,8 @@
                 const magn = (y0) => (variante === 'I' ? caseI(y0) : arrondi(y0));
                 if (type === 'thermique') s += this.l(x, y + 55, x, y + 62) + creneau(y + 62) + this.l(x, y + 70, x, y + 80);
                 if (type === 'magnetique') s += this.l(x, y + 55, x, y + 80) + (variante === 'I' ? '' : `<rect x="${x - 1}" y="${y + 62}" width="2" height="10" fill="${SVG_FOND}"/>`) + magn(y + 62);
-                if (type === 'mt') s += this.l(x, y + 55, x, y + 57) + creneau(y + 57) + this.l(x, y + 65, x, y + 98) + (variante === 'I' ? '' : `<rect x="${x - 1}" y="${y + 80}" width="2" height="10" fill="${SVG_FOND}"/>`) + magn(y + 80);
+                // magnétothermique : un bout de fil, le créneau thermique, puis le déclencheur magnétique (bien séparés, visibles même en petit)
+                if (type === 'mt') s += this.l(x, y + 55, x, y + 63) + creneau(y + 63) + this.l(x, y + 71, x, y + 104) + (variante === 'I' ? '' : `<rect x="${x - 1}" y="${y + 84}" width="2" height="10" fill="${SVG_FOND}"/>`) + magn(y + 84);
                 return s;
             },
             // bobine en rectangle horizontal, avec à gauche une case : croix = mise au travail retardée, case pleine = mise au repos retardée
@@ -9507,7 +9510,8 @@
         // ==========================================
         const G_PESANTEUR = 9.81;
         const unitesFR = (x, u) => `${centiemeFR(x).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${u}`;
-        const EXB = (id, chapitre, badge, libelle, titre, fn, icone) => { EXOS[id] = { chapitre, libelle, badge, titre, demarrer: () => exgLancer(fn.id, titre, icone, fn.types, fn.libelles) }; };
+        // types : générateurs de questions, relus aussi par les Révisions DS (QCM et exercices tirés des exercices du site)
+        const EXB = (id, chapitre, badge, libelle, titre, fn, icone) => { EXOS[id] = { chapitre, libelle, badge, titre, types: fn.types, libelles: fn.libelles, demarrer: () => exgLancer(fn.id, titre, icone, fn.types, fn.libelles) }; };
 
         // ---------- statique (CM A1) ----------
         function stPoids() {
@@ -13821,7 +13825,7 @@
                 correction: `<p>On compte les <strong>${no} orifices</strong> (traits qui sortent du carré) et les <strong>${np} cases</strong> : c'est un distributeur <strong class="text-white">${no}/${np}</strong>.</p><p>Commande de gauche : <strong class="text-white">${NOMS_CMD[cmdL]}</strong>. Commande de droite : <strong class="text-white">${NOMS_CMD[cmdR]}</strong>.</p>${texteMB}`
             };
         }
-        EXOS['aii-pneu'] = { chapitre: 'aii-pneu', libelle: 'Distributeurs', badge: 'AII • 1ère Année', titre: 'Distributeurs : nom, commandes, monostable ou bistable', demarrer: () => exgLancer('dsx', 'Distributeurs : nom, commandes, monostable ou bistable', 'git-branch', { deux: () => exDistrib(false), trois: () => exDistrib(true) }, { tout: 'Tout', deux: '2 positions', trois: '3 positions' }) };
+        EXOS['aii-pneu'] = { chapitre: 'aii-pneu', libelle: 'Distributeurs', badge: 'AII • 1ère Année', titre: 'Distributeurs : nom, commandes, monostable ou bistable', types: { deux: () => exDistrib(false), trois: () => exDistrib(true) }, libelles: { deux: '2 positions', trois: '3 positions' }, demarrer: () => exgLancer('dsx', 'Distributeurs : nom, commandes, monostable ou bistable', 'git-branch', { deux: () => exDistrib(false), trois: () => exDistrib(true) }, { tout: 'Tout', deux: '2 positions', trois: '3 positions' }) };
         // ==========================================
         // FIGURES • Maths 1ère année
         // ==========================================
@@ -14722,7 +14726,7 @@
             c.forEach((a, i) => { const p = n - i; if (a === 0) return; const abs = Math.abs(a); const coef = (abs === 1 && p > 0) ? '' : abs; const mono = p === 0 ? '' : p === 1 ? 'x' : `x^{${p}}`; s += (a < 0 ? ' - ' : (s ? ' + ' : '')) + coef + mono; });
             return (s.trim().startsWith('-') ? s.trim().replace(/^- /, '-') : s.trim()) || '0';
         };
-        const m1Reg = (id, chapitre, libelle, titre, icone, types, libelles) => { EXOS[id] = { chapitre, libelle, badge: 'Maths • 1ère Année', titre, demarrer: () => exgLancer('m1x-' + id, titre, icone, types, libelles) }; };
+        const m1Reg = (id, chapitre, libelle, titre, icone, types, libelles) => { EXOS[id] = { chapitre, libelle, badge: 'Maths • 1ère Année', titre, types, libelles, demarrer: () => exgLancer('m1x-' + id, titre, icone, types, libelles) }; };
         const C = (n, p) => fact(n) / (fact(p) * fact(n - p));
 
         // ---- 1. Techniques de calculs ----
@@ -15002,16 +15006,17 @@
         // Diviseur de tension
         function phDiviseurU() {
             const o = PF.src(40, 70, 'E', false) + PF.L(40, 58, 40, 20) + PF.L(40, 20, 100, 20) + PF.res(120, 20, 0) + PF.L(140, 20, 220, 20) + PF.L(220, 20, 220, 40) + PF.res(220, 60, 90) + PF.L(220, 80, 220, 120) + PF.L(40, 82, 40, 120) + PF.L(40, 120, 220, 120)
-                + p1t(120, 8, 'R₁') + p1t(240, 64, 'R₂', SVG_TEXTE, 'start') + PF.fleche(260, 42, 260, 78, SVG_ACCENT) + p1t(275, 64, 'U₂', SVG_ACCENT, 'start') + p1t(150, 150, 'U₂ = R₂ / (R₁ + R₂) × E', SVG_ACCENT);
+                + p1t(120, 8, 'R₁') + p1t(240, 64, 'R₂', SVG_TEXTE, 'start') + PF.fleche(260, 78, 260, 42, SVG_ACCENT) + p1t(275, 64, 'U₂', SVG_ACCENT, 'start') + p1t(150, 150, 'U₂ = R₂ / (R₁ + R₂) × E', SVG_ACCENT);
             return PF.svg(330, 160, o, 'Diviseur de tension', 330);
         }
         // Thévenin / Norton
         function phTheNor() {
             const the = PF.src(40, 80, 'E_Th', false) + PF.L(40, 68, 40, 30) + PF.L(40, 30, 70, 30) + PF.res(90, 30, 0) + PF.L(110, 30, 150, 30) + `<circle cx="150" cy="30" r="3"/>` + PF.L(40, 92, 40, 130) + PF.L(40, 130, 150, 130) + `<circle cx="150" cy="130" r="3"/>`
                 + p1t(90, 16, 'R_Th') + p1t(162, 34, 'A', SVG_TEXTE, 'start') + p1t(162, 134, 'B', SVG_TEXTE, 'start') + p1t(90, 160, 'Modèle de Thévenin', SVG_ACCENT);
-            const nor = PF.L(210, 30, 330, 30) + `<circle cx="330" cy="30" r="3"/>` + PF.L(210, 130, 330, 130) + `<circle cx="330" cy="130" r="3"/>` + `<circle cx="240" cy="80" r="14"/>` + PF.L(240, 90, 240, 70) + PF.L(234, 76, 240, 70) + PF.L(246, 76, 240, 70) + PF.L(240, 66, 240, 30) + PF.L(240, 94, 240, 130) + PF.res(290, 80, 90) + PF.L(290, 60, 290, 30) + PF.L(290, 100, 290, 130)
+            const nor = PF.L(240, 30, 330, 30) + `<circle cx="330" cy="30" r="3"/>` + PF.L(240, 130, 330, 130) + `<circle cx="330" cy="130" r="3"/>` + `<circle cx="240" cy="80" r="14"/>` + PF.L(240, 90, 240, 70) + PF.L(234, 76, 240, 70) + PF.L(246, 76, 240, 70) + PF.L(240, 66, 240, 30) + PF.L(240, 94, 240, 130) + PF.res(290, 80, 90) + PF.L(290, 60, 290, 30) + PF.L(290, 100, 290, 130)
                 + p1t(222, 84, 'I_N', SVG_TEXTE, 'end') + p1t(312, 84, 'R_N', SVG_TEXTE, 'start') + p1t(342, 34, 'A', SVG_TEXTE, 'start') + p1t(342, 134, 'B', SVG_TEXTE, 'start') + p1t(270, 160, 'Modèle de Norton', SVG_ACCENT);
-            return PF.svg(380, 170, the + nor, 'Modèles de Thévenin et de Norton', 380);
+            // décalé de 16 px vers la droite : l'étiquette E_Th (à gauche de la source) reste visible
+            return PF.svg(396, 170, `<g transform="translate(16 0)">${the + nor}</g>`, 'Modèles de Thévenin et de Norton', 396);
         }
         // Caractéristiques
         function phCarac() {
@@ -15253,8 +15258,8 @@
                     {
                         titre: "2. Théorème de Millman", icone: "network",
                         contenu: [
-                            H.p(R`Au nœud $N$ où arrivent des branches (résistance $R_k$ vers un potentiel $V_k$) et des sources de courant $\eta$ :`),
-                            H.formule(R`V_N = \dfrac{\sum_k \dfrac{V_k}{R_k} + \sum \eta}{\sum_k \dfrac{1}{R_k}}`)
+                            H.p(R`Au nœud $N$ où arrivent des branches (résistance $R_k$ reliée à un potentiel $V_k$) :`),
+                            H.formule(R`V_N = \dfrac{\sum_k \dfrac{V_k}{R_k}}{\sum_k \dfrac{1}{R_k}}`)
                         ].join('')
                     },
                     {
@@ -19402,6 +19407,7 @@
 <script src="revision-ds-2026-12-cm.js" defer></script>
 <script src="revision-ds-2026-12-ang.js" defer></script>
 <script src="revision-ds-2026-a1-phys.js" defer></script>
+<script src="revision-ds-2026-12-a1-partiels.js" defer></script>
 <script src="progression.js" defer></script>
 <script src="acces-promo.js" defer></script>
 <script src="prof.js" defer></script>

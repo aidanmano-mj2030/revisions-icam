@@ -127,7 +127,15 @@
     function bouton(cls, html, action) { const b = el('button', cls, html); b.type = 'button'; if (action) b.addEventListener('click', action); return b; }
     function rafraichir(zone) {
         if (W.lucide) W.lucide.createIcons();
-        if (W.MathJax && W.MathJax.typesetPromise && zone) W.MathJax.typesetPromise([zone]).catch(e => console.warn(e));
+        if (!(W.MathJax && W.MathJax.typesetPromise && zone)) return;
+        // MathJax mesure la police de la page : une zone pas encore insérée donnerait des formules
+        // de taille NaN (géantes). On attend donc qu'elle soit dans la page (quelques images au plus).
+        let essais = 0;
+        const composer = () => {
+            if (zone.isConnected) W.MathJax.typesetPromise([zone]).catch(e => console.warn(e));
+            else if (essais++ < 60) requestAnimationFrame(composer);
+        };
+        composer();
     }
     function toast(m) { if (typeof W.afficherToast === 'function') W.afficherToast(m); }
     function surligner(e) {
