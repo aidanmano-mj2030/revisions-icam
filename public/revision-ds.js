@@ -206,7 +206,9 @@
 
     function rendreChapitre(zone, part, s) {
         const tete = el('div', 'space-y-1 pt-2');
-        tete.innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">${s.code}</span><span class="text-xs text-slate-400">${s.sous}</span><span data-ds-chap-pastille></span></div><h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${s.titre}</h2>`;
+        tete.innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">${s.code}</span><span class="text-xs text-slate-400">${s.sous}</span><span data-ds-chap-pastille></span></div><h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${s.titre}</h2>`
+            // fiche de révision PDF de la leçon (s.fiche = chemin), juste sous le titre
+            + (s.fiche ? `<a href="${s.fiche}" target="_blank" rel="noopener" title="Une page A4 à imprimer ou à télécharger (nouvel onglet)" class="inline-flex items-center gap-2 mt-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition-all"><i data-lucide="file-down" class="w-3.5 h-3.5"></i> Fiche de révision (PDF)</a>` : '');
         zone.appendChild(tete);
         majPastilleChapitre(tete, s);
 
@@ -218,6 +220,7 @@
 
         // QCM du chapitre : série de serie.js, enregistrée à Terminer (réussi si tous justes)
         const qcm = qcmDe(s);
+        if (qcm.length) {   // un chapitre encore en préparation n'a pas de QCM : pas de carte vide
         const carteQ = el('div', 'bg-darkcard border border-darkborder rounded-2xl p-5 sm:p-6 shadow-xl space-y-4');
         carteQ.innerHTML = `<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20 shrink-0"><i data-lucide="list-checks" class="w-4 h-4"></i></div><h3 class="text-lg font-bold text-white">${part === 'expo' ? "QCM de l'exposé" : 'QCM'}</h3></div>`;
         const serieQ = SERIE.monter({
@@ -229,6 +232,7 @@
         });
         carteQ.appendChild(serieQ.racine);
         zone.appendChild(carteQ);
+        }
 
         // exercices corrigés
         const calcs = s.qcm.filter(q => q.calc);
