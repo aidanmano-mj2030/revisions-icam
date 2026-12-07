@@ -253,3 +253,11 @@ Les mises à jour du site, de la plus ancienne à la plus récente. Le site est 
   - Grammar : prononciation de -ED, Give advice, traduire « permettre », can / could / will be able to, make or do ; une fiche PDF par règle (`public/fiches/ang2-*.pdf`, pas de fiche pour le vocabulaire).
 - `public/anglais.js` (chargé sans `defer`) regroupe les mots et les phrases, partagés par la matière et la Révision DS.
 - `progression.js` et `prof-annonces.js` suivent les cartes affichées d'un dossier. `src/lecons.js` complété à la main : lancer `npm test`.
+
+## 7 décembre 2026 – Révision des partiels de 1ère année (Baptiste)
+
+- Révision des partiels de 1ère année du 15 au 18/12/2026 (`public/revision-ds-2026-12-a1-partiels.js`) : maths (chapitres 1 à 5 et 7), physique (1 à 5), CE (1 et 2 ; l'an dernier l'épreuve de CE portait sur le dessin technique d'EST), CM (tous), OI (tous), AII (1, 2, 4 et 6). Chaque chapitre reprend la leçon du site, avec le bouton de sa fiche PDF sous le titre, puis des QCM et des exercices corrigés (tirés des générateurs d'exercices, hasard fixé, ou écrits dans le fichier).
+- En dernier chapitre de maths, physique, CM et OI : le partiel de décembre 2025, énoncés complets et correction cachée sous chaque exercice (bouton « Voir la correction »), refaite quand la copie était fausse. CM : seule la partie écrite (l'autre moitié était un QCM Moodle). Pas de sujet pour la CE ni l'AII. Dessins de CM dans `public/partiels/`, sans annotations.
+- Moteur Révision DS : un chapitre peut n'avoir aucun QCM, champ `fiche` affiché sous le titre. `serie.js` : MathJax attend que la zone soit affichée (formules géantes corrigées).
+- Fiches `cm1-liaisons.pdf` et `cm2-vecteurs.pdf` ajoutées à `FICHES_REVISION` ; `ph1-dipoles`, `ph1-theoremes` et `ce1-schemas` réimprimées après corrections des schémas (flèche U₂, Millman sans courants, fils du Norton, symbole du disjoncteur).
+- Chapitres déclarés dans `DS_CHAPITRES` de `src/regles.js` : lancer `npm test`.
